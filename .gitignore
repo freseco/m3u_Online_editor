@@ -1,0 +1,17 @@
+# Personal / sample playlists (prevent leaking private URLs/credentials)
+*.m3u
+*.m3u8
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Logs & temp files
+*.log
+*.tmp

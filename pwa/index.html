@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="es" id="htmlLang" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="pageTitle">Free IPTV file editor by freseco</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        :root {
+            /* Variables globales (Light Theme) */
+            --primary-color: #007bff;
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+            --secondary-color: #6c757d;
+            --bg-color: #f4f7f6;
+            --panel-bg: #ffffff;
+            --border-color: #eee;
+            --text-color: #333;
+            --muted-text: #777;
+            --hover-bg: #f9f9f9;
+            --active-bg: #e2f0fc;
+            --bg-img-gradient: linear-gradient(rgba(244, 247, 246, 0.88), rgba(244, 247, 246, 0.88));
+        }
+
+        /* Variables para Dark Theme */
+        [data-theme="dark"] {
+            --primary-color: #3391ff;
+            --danger-color: #ff4a5d;
+            --success-color: #34ce57;
+            --secondary-color: #8f9ba6;
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --border-color: #333;
+            --text-color: #e0e0e0;
+            --muted-text: #aaa;
+            --hover-bg: #2a2a2a;
+            --active-bg: #1a3b5c;
+            --bg-img-gradient: linear-gradient(rgba(18, 18, 18, 0.92), rgba(18, 18, 18, 0.92));
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: var(--bg-img-gradient), url('https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=2000&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0; 
+            padding: 10px; 
+            color: var(--text-color); 
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Contenedor superior para botones, evita el solapamiento 100% */
+        .global-top-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h1 { font-size: 1.8rem; margin: 0; text-shadow: 0 1px 2px rgba(128,128,128,0.2); }
+        .header .subtitle { font-size: 15px; font-weight: bold; color: var(--muted-text); margin-top: 5px; }
+        
+        .top-btn {
+            background: var(--panel-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+        }
+        .top-btn:hover { background: var(--hover-bg); }
+
+        .upload-box { 
+            background: var(--panel-bg); 
+            padding: 30px; 
+            border-radius: 8px; 
+            text-align: center; 
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08); 
+            max-width: 750px; 
+            margin: 0 auto; 
+        }
+        
+        .upload-box p, .upload-box ul {
+            text-align: left;
+            font-size: 14px;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .disclaimer-box {
+            background: rgba(220, 53, 69, 0.1); 
+            color: var(--danger-color); 
+            padding: 15px; 
+            border-radius: 8px; 
+            border: 1px solid var(--danger-color); 
+            margin-bottom: 25px; 
+            font-weight: bold; 
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .definitions-box {
+            background: rgba(0, 123, 255, 0.05); 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin-top: 30px; 
+            border: 1px solid rgba(0, 123, 255, 0.2);
+            text-align: left;
+        }
+
+        .definitions-box h3 { margin-top: 0; color: var(--primary-color); font-size: 16px; margin-bottom: 15px; }
+        .definitions-box p { margin-bottom: 10px; font-size: 13px; color: var(--text-color); }
+        .definitions-box p:last-child { margin-bottom: 0; }
+        
+        input[type="file"] { display: none; }
+        
+        .custom-file-upload {
+            border: 2px dashed var(--primary-color);
+            display: inline-block;
+            padding: 12px 20px;
+            cursor: pointer;
+            background: rgba(0, 123, 255, 0.05);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--primary-color);
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-top: 15px;
+            width: 100%;
+            max-width: 300px;
+            box-sizing: border-box;
+        }
+        .custom-file-upload:hover { background: var(--active-bg); }
+        
+        .file-name-display {
+            display: block;
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--muted-text);
+            margin-bottom: 15px;
+            word-break: break-all;
+        }
+
+        .btn { 
+            background: var(--primary-color); 
+            color: white; 
+            border: none; 
+            padding: 8px 12px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background: var(--danger-color); }
+        .btn-secondary { background: var(--secondary-color); }
+        .btn-success { background: var(--success-color); }
+        .btn-small { padding: 4px 8px; font-size: 12px; margin-left: 2px; }
+        
+        .donations {
+            margin-top: 30px; 
+            padding-top: 20px; 
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .editor-container { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            height: calc(100vh - 80px); 
+        }
+
+        .groups-panel, .channels-panel { 
+            background: var(--panel-bg); 
+            border-radius: 8px; 
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08); 
+            overflow: hidden; 
+            padding: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            border: 1px solid var(--border-color);
+        }
+        
+        .groups-panel { flex: 1; min-height: 30vh; }
+        .channels-panel { flex: 2; min-height: 40vh; }
+        
+        #groupsList, #channelsList { 
+            flex: 1; 
+            overflow-y: auto; 
+            margin-top: 10px; 
+            padding-right: 5px; 
+        }
+        
+        .group-item, .channel-item { 
+            padding: 8px; 
+            border-bottom: 1px solid var(--border-color); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            gap: 5px; 
+            background: var(--panel-bg); 
+        }
+        
+        .group-item:hover, .channel-item:hover { background: var(--hover-bg); }
+        .group-active { font-weight: bold; border-left: 4px solid var(--primary-color); background: var(--active-bg); }
+        
+        .group-name-text { 
+            flex: 1; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            white-space: nowrap; 
+            cursor: pointer; 
+            padding: 5px; 
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .channel-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .channel-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+        .channel-url { font-size: 11px; color: var(--muted-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px;}
+        .channel-logo-img { width: 30px; height: 30px; object-fit: contain; margin-right: 10px; border-radius: 4px; background: rgba(0,0,0,0.1); flex-shrink: 0; }
+        
+        input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary-color); margin-right: 5px; flex-shrink: 0; }
+        .search-input { width: 100%; padding: 8px 10px; margin: 10px 0 0 0; border: 1px solid var(--border-color); background: var(--panel-bg); color: var(--text-color); border-radius: 5px; box-sizing: border-box; font-size: 14px; }
+        .move-select { padding: 4px; font-size: 12px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--panel-bg); color: var(--text-color); max-width: 100px; margin-right: 5px; cursor: pointer; }
+        
+        .top-bar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding-bottom: 10px; 
+            border-bottom: 2px solid var(--border-color); 
+            gap: 10px; 
+            flex-wrap: wrap; 
+        }
+        
+        .top-bar h3 { margin: 0; font-size: 1rem; }
+        
+        .action-buttons { 
+            display: flex; 
+            gap: 5px; 
+            flex-wrap: wrap; 
+            align-items: center; 
+        }
+
+        .channel-actions, .group-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .groups-panel .top-bar .btn.btn-small,
+        .group-actions .btn.btn-small,
+        .channels-panel .top-bar .btn.btn-small,
+        .channel-actions .btn.btn-small {
+            padding: 4px 7px;
+            font-size: 12px;
+        }
+
+        .group-actions .btn.btn-group-order,
+        .channel-actions .btn.btn-channel-order {
+            padding: 4px 6px;
+            font-size: 11px;
+            line-height: 1;
+        }
+
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .group-drag-handle,
+        .channel-drag-handle {
+            cursor: grab;
+            color: var(--muted-text);
+            padding: 4px 3px;
+            margin-right: 2px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+            user-select: none;
+            flex-shrink: 0;
+            border-radius: 3px;
+        }
+        .group-drag-handle:hover,
+        .channel-drag-handle:hover {
+            color: var(--primary-color);
+            background: var(--hover-bg);
+        }
+        .group-drag-handle:active,
+        .channel-drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .group-pos-badge,
+        .channel-pos-badge {
+            background: var(--hover-bg);
+            color: var(--muted-text);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 2px 5px;
+            font-size: 11px;
+            font-weight: bold;
+            min-width: 24px;
+            text-align: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-right: 4px;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .group-pos-badge:hover,
+        .channel-pos-badge:hover {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+        }
+
+        .group-item.group-dragging,
+        .channel-item.channel-dragging {
+            opacity: 0.45;
+            background: var(--active-bg);
+        }
+        .group-item.group-drop-before,
+        .channel-item.channel-drop-before {
+            box-shadow: inset 0 3px 0 0 var(--primary-color);
+        }
+        .group-item.group-drop-after,
+        .channel-item.channel-drop-after {
+            box-shadow: inset 0 -3px 0 0 var(--primary-color);
+        }
+
+        .donations-mini {
+            margin-top: 15px; 
+            padding-top: 15px; 
+            border-top: 1px solid var(--border-color); 
+            text-align: center; 
+            flex-shrink: 0;
+        }
+        
+        #loadingOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--panel-bg); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;}
+        .loader { border: 8px solid #f3f3f3; border-top: 8px solid var(--primary-color); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 600px) {
+            .channel-item { flex-wrap: wrap; }
+            .channel-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+        }
+
+/* =======================================================
+           CONTROL DE DISEÑO RESPONSIVO (MÓVIL VS PC/MAC)
+           ======================================================= */
+
+        /* 1. MÓVILES EN HORIZONTAL (Landscape)
+           Evita que la falta de altura aplaste las listas. Mantiene el formato vertical
+           (grupos arriba, canales abajo) permitiendo un scroll natural por la web. */
+        @media (max-width: 1023px) and (orientation: landscape) {
+            .editor-container {
+                height: auto; /* Eliminamos el límite estricto de pantalla para que fluya hacia abajo */
+            }
+            .groups-panel, .channels-panel {
+                flex: none;
+                height: auto;
+                min-height: auto;
+            }
+            #groupsList, #channelsList {
+                height: 280px; /* Forzamos una altura fija interna para que los listados sean usables */
+                max-height: 280px;
+                overflow-y: auto;
+            }
+        }
+
+        /* 2. ORDENADORES Y PANTALLAS GRANDES (PC / MAC)
+           Se activa a partir de 1024px de ancho. Fuerza la organización en paralelo
+           (Grupos a la izquierda, listado de canales a la derecha). */
+        @media (min-width: 1024px) {
+            body { padding: 20px; }
+            .header h1 { font-size: 2rem; }
+            
+            .editor-container { 
+                flex-direction: row; /* En paralelo */
+                height: 85vh;       /* Altura fija ideal para pantallas de escritorio */
+            }
+            
+            .groups-panel { 
+                min-width: 320px; 
+                flex: 1; 
+                min-height: auto;
+            }
+            
+            .channels-panel { 
+                flex: 2; 
+                min-height: auto;
+            }
+            
+            .btn { padding: 10px 15px; }
+            .group-item, .channel-item { padding: 10px; }
+            .group-name-text, .channel-name { font-size: 16px; }
+            .move-select { max-width: 150px; }
+            .action-buttons { gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay">
+        <div class="loader"></div>
+        <h2 id="loadingText" style="margin-top: 20px; font-size: 1.2rem;">Procesando...</h2>
+    </div>
+
+    <!-- Barra superior de botones separada -->
+    <div class="global-top-bar">
+        <button id="themeToggleBtn" class="top-btn" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
+        <button class="top-btn" onclick="toggleLanguage()" title="Switch Language">🌐 EN / ES</button>
+    </div>
+
+    <div class="header">
+        <h1 data-i18n="mainTitle">Free IPTV file editor</h1>
+        <div class="subtitle">by freseco</div>
+    </div>
+
+    <div id="uploadScreen" class="upload-box">
+        
+        <div class="disclaimer-box" data-i18n="disclaimer">
+            ⚠️ Aviso Legal: Esta web es una herramienta de edición que funciona 100% en tu navegador. No proporcionamos, alojamos, ni vendemos listas IPTV ni canales de pago.
+        </div>
+        
+        <h2 style="margin-top: 0;" data-i18n="uploadTitle">Editor y Limpiador de Listas IPTV</h2>
+        
+        <label for="m3uFileInput" class="custom-file-upload" data-i18n="customFileUpload" data-i18n-title="titleUpload">📂 Seleccionar archivo local</label>
+        <div id="fileNameDisplay" class="file-name-display" data-i18n="noFileSelected">Ningún archivo seleccionado</div>
+        <input type="file" id="m3uFileInput" accept=".m3u,.m3u8" onchange="handleFileSelect()">
+
+        <div style="margin: 15px 0;">
+            <span style="font-weight: bold; color: var(--muted-text);" data-i18n="orText">— O —</span>
+        </div>
+        <input type="url" id="m3uUrlInput" class="search-input" style="width: 100%; max-width: 400px; text-align: center; margin-bottom: 10px;" data-i18n-placeholder="urlPlaceholder" placeholder="Pega la URL de tu lista M3U/M3U8 aquí..." onkeydown="if(event.key==='Enter'){event.preventDefault();procesarURL();}">
+        <button class="btn" style="display: block; margin: 0 auto;" onclick="procesarURL()" data-i18n="btnLoadUrl">Cargar desde URL</button>
+
+        <div class="definitions-box">
+            <h3 data-i18n="defTitle">Conceptos importantes</h3>
+            <p data-i18n="defIPTV"><strong>IPTV (Televisión por Protocolo de Internet):</strong> Transmisión de señal de televisión a través de conexiones de banda ancha sobre el protocolo IP.</p>
+            <p data-i18n="defM3U"><strong>Fichero M3U / M3U8:</strong> Formato de archivo de texto plano que especifica las URLs de las transmisiones de los canales y sus metadatos.</p>
+            <p data-i18n="defEditor"><strong>Editor IPTV:</strong> Herramienta para organizar, limpiar y modificar los archivos M3U adaptándolos a las preferencias del usuario.</p>
+            <p data-i18n="defPlayer"><strong>IPTV Player:</strong> Aplicación o software capaz de leer un archivo M3U y reproducir los canales que contiene.</p>
+        </div>
+
+        <div class="donations">
+            <p style="font-size: 15px; font-weight: bold; margin-bottom: 15px;" data-i18n="supportMe">❤️ ¿Te ha sido útil? ¡Apoya mi trabajo!</p>
+            <div>
+                <a href="https://buymeacoffee.com/fresecoo" target="_blank" style="text-decoration: none;">
+                    <img src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=☕&slug=fresecoo&button_colour=FFDD00&font_color=000000&font_family=Poppins&outline_colour=000000&coffee_colour=ffffff" alt="Buy Me A Coffee" style="height: 42px; margin: 5px; vertical-align: middle;">
+                </a>
+                <a href="https://www.paypal.com/myaccount/transfer/homepage" target="_blank" onclick="alert('Envía tu apoyo al email: freseco@gmail.com\n¡Gracias!');" style="text-decoration: none; display: inline-flex; align-items: center; background: #003087; color: white; padding: 0 15px; height: 42px; border-radius: 5px; font-weight: bold; font-family: 'Segoe UI', sans-serif; border: 1px solid #001f5c; box-sizing: border-box; margin: 5px; vertical-align: middle;">
+                    💳 PayPal (<span class="__cf_email__" data-cfemail="a5c3d7c0d6c0c6cae5c2c8c4ccc98bc6cac8">[email&#160;protected]</span>)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="editorScreen" class="editor-container" style="display: none;">
+        <!-- PANEL IZQUIERDO: GRUPOS -->
+        <div class="groups-panel">
+            <div class="top-bar">
+                <h3 data-i18n-title="titleGroupCount"><span data-i18n="groupsLabel">Grupos</span> (<span id="totalGroupsCount">0</span>)</h3>
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-success btn-small" onclick="createNewGroup()" data-i18n-title="titleCreateGroup" data-i18n="btnCreateGroup">➕ Nuevo</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="sortGroupsAZ()" data-i18n-title="titleSortGroupsAZ" data-i18n="btnSortAZ">A-Z</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="sortGroupsZA()" data-i18n-title="titleSortGroupsZA" data-i18n="btnSortZA">Z-A</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="moveSelectedGroups(true)" data-i18n-title="titleMoveMarkedTop" data-i18n="btnMoveTop">⏫</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="moveSelectedGroups(false)" data-i18n-title="titleMoveMarkedBottom" data-i18n="btnMoveBottom">⏬</button>
+                    <button type="button" class="btn btn-danger btn-small" onclick="deleteSelectedGroups()" data-i18n-title="titleDelMarkedGroups" data-i18n="btnDelMarked">🗑️ Marcados</button>
+                    <button type="button" class="btn btn-danger btn-small" onclick="deleteUnselectedGroups()" data-i18n-title="titleDelUnmarkedGroups" data-i18n="btnDelUnmarked">🗑️ NO Marcados</button>
+                </div>
+            </div>
+            
+            <input type="search" id="searchGroupInput" class="search-input" data-i18n-placeholder="searchGroupPlaceholder" data-i18n-title="titleSearchGroup" oninput="renderGroups()">
+
+            <div class="group-item" style="background: var(--active-bg); border-bottom: 2px solid var(--border-color); margin-top: 10px;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; width:100%; font-weight:bold; font-size: 14px;" data-i18n-title="titleSelectAllGroups">
+                    <input type="checkbox" id="selectAllGroups" onchange="toggleAllGroups(this)">
+                    <span data-i18n="selectAllVisible">Seleccionar Todos los Visibles</span>
+                </label>
+            </div>
+            
+            <div id="groupsList"></div>
+            
+            <!-- DONACIONES EN PANTALLA DE EDICIÓN -->
+            <div class="donations-mini">
+                <p style="font-size: 13px; font-weight: bold; margin: 0 0 10px 0; color: var(--muted-text);" data-i18n="supportMeMini">❤️ Apoya este proyecto</p>
+                <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
+                    <a href="https://buymeacoffee.com/fresecoo" target="_blank" style="text-decoration: none;">
+                        <img src="https://img.buymeacoffee.com/button-api/?text=Coffee&emoji=☕&slug=fresecoo&button_colour=FFDD00&font_color=000000&font_family=Poppins&outline_colour=000000&coffee_colour=ffffff" alt="Buy Me A Coffee" style="height: 32px; vertical-align: middle;">
+                    </a>
+                    <a href="https://www.paypal.com/myaccount/transfer/homepage" target="_blank" onclick="alert('Envía tu apoyo al email: freseco@gmail.com\n¡Gracias!');" style="text-decoration: none; display: inline-flex; align-items: center; background: #003087; color: white; padding: 0 12px; height: 32px; border-radius: 5px; font-weight: bold; font-family: 'Segoe UI', sans-serif; font-size: 12px; border: 1px solid #001f5c; box-sizing: border-box; vertical-align: middle;">
+                        💳 PayPal
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- PANEL DERECHO: CANALES -->
+        <div class="channels-panel">
+            <div class="top-bar">
+                <h3 id="currentGroupName" data-i18n-title="titleCurrentGroup" data-i18n="selectGroupDefault">Selecciona un grupo...</h3>
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary btn-small" id="btnSortChannelsAZ" onclick="sortChannelsAZ()" style="display:none;" data-i18n-title="titleSortChannelsAZ" data-i18n="btnSortAZ">A-Z</button>
+                    <button type="button" class="btn btn-secondary btn-small" id="btnSortChannelsZA" onclick="sortChannelsZA()" style="display:none;" data-i18n-title="titleSortChannelsZA" data-i18n="btnSortZA">Z-A</button>
+                    <button type="button" class="btn btn-secondary btn-small" id="btnMoveChannelsTop" onclick="moveSelectedChannelsOrder(true)" style="display:none;" data-i18n-title="titleMoveChannelsTop" data-i18n="btnMoveTop">⏫</button>
+                    <button type="button" class="btn btn-secondary btn-small" id="btnMoveChannelsBottom" onclick="moveSelectedChannelsOrder(false)" style="display:none;" data-i18n-title="titleMoveChannelsBottom" data-i18n="btnMoveBottom">⏬</button>
+                    <button type="button" class="btn btn-danger btn-small" id="btnDeleteSelectedChannels" onclick="deleteSelectedChannels()" style="display:none;" data-i18n-title="titleDelSelChannels" data-i18n="btnDelSelChannels">🗑️ Borrar canales seleccionados</button>
+                    <button type="button" class="btn btn-success btn-small" id="btnExportSelectedChannels" onclick="exportSelectedChannels()" style="display:none; background-color: #17a2b8;" data-i18n-title="titleExpSelChannels" data-i18n="btnExpSelChannels">💾 Exportar seleccionados</button>
+                    
+                    <select id="massMoveSelect" class="move-select" style="display:none;" onchange="moveSelectedChannels(this.value)" data-i18n-title="titleMassMove">
+                    </select>
+                    
+                    <button class="btn btn-secondary btn-small" onclick="reiniciarApp()" data-i18n-title="titleChangeFile" data-i18n="btnChangeFile">🔄 Salir</button>
+                    <button class="btn btn-success btn-small" onclick="exportarM3U()" data-i18n-title="titleSaveAll" data-i18n="btnSaveAll">💾 Guardar cambios</button>
+                </div>
+            </div>
+
+            <div id="channelSearchContainer" style="display:none;">
+                <input type="search" id="searchChannelInput" class="search-input" data-i18n-placeholder="searchChannelPlaceholder" data-i18n-title="titleSearchChannel" oninput="resetPaginacionYRenderizar()">
+                <div id="filteredChannelsCount" style="font-size: 12px; color: var(--muted-text); margin-top: 5px; font-weight: bold;" data-i18n-title="titleCountChannels"></div>
+            </div>
+
+            <div id="selectAllChannelsContainer" class="channel-item" style="background: var(--active-bg); border-bottom: 2px solid var(--border-color); display:none; margin-top: 10px;">
+                <label style="display:flex; align-items:center; gap:10px; cursor:pointer; width:100%; font-weight:bold; font-size: 14px;" data-i18n-title="titleSelectAllChannels">
+                    <input type="checkbox" id="selectAllChannels" onchange="toggleAllChannels(this)">
+                    <span data-i18n="selectAllVisible">Seleccionar Todos los Visibles</span>
+                </label>
+            </div>
+
+            <div id="channelsList">
+                <p style="text-align: center; color: var(--muted-text); margin-top: 30px; font-size: 14px;" data-i18n="emptyChannelsMsg">Haz clic en un grupo para gestionar sus canales.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERNATIONALIZATION (i18n) SCRIPT -->
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        const translations = {
+            es: {
+                pageTitle: "Free IPTV file editor by freseco",
+                mainTitle: "Free IPTV file editor",
+                uploadTitle: "Editor y Limpiador de Listas IPTV",
+                disclaimer: "⚠️ Aviso Legal: Esta web es una herramienta de edición que funciona 100% en tu navegador. No proporcionamos, alojamos, ni vendemos listas IPTV ni canales de pago.",
+                customFileUpload: "📂 Seleccionar archivo local",
+                noFileSelected: "Ningún archivo seleccionado",
+                orText: "— O —",
+                urlPlaceholder: "🌐 Pega la URL de tu lista M3U/M3U8 aquí...",
+                btnLoadUrl: "Cargar desde URL",
+                defTitle: "Conceptos importantes",
+                defIPTV: "<strong>IPTV (Televisión por Protocolo de Internet):</strong> Transmisión de señal de televisión a través de conexiones de banda ancha sobre el protocolo IP.",
+                defM3U: "<strong>Fichero M3U / M3U8:</strong> Formato de archivo de texto plano que especifica las URLs de las transmisiones de los canales y sus metadatos.",
+                defEditor: "<strong>Editor IPTV:</strong> Herramienta para organizar, limpiar y modificar los archivos M3U adaptándolos a las preferencias del usuario.",
+                defPlayer: "<strong>IPTV Player:</strong> Aplicación o software capaz de leer un archivo M3U y reproducir los canales que contiene.",
+                supportMe: "❤️ ¿Te ha sido útil? ¡Apoya mi trabajo!",
+                supportMeMini: "❤️ Apoya este proyecto",
+                groupsLabel: "Grupos",
+                btnCreateGroup: "➕ Nuevo",
+                btnSortAZ: "A-Z",
+                btnSortZA: "Z-A",
+                btnMoveTop: "⏫",
+                btnMoveBottom: "⏬",
+                btnDelMarked: "🗑️ Marcados",
+                btnDelUnmarked: "🗑️ NO Marcados",
+                searchGroupPlaceholder: "🔍 Filtrar grupos... (Pulsa 'X' para limpiar)",
+                selectAllVisible: "Seleccionar Todos los Visibles",
+                selectGroupDefault: "Selecciona un grupo...",
+                btnDelSelChannels: "🗑️ Borrar seleccionados",
+                btnExpSelChannels: "💾 Exportar seleccionados",
+                btnChangeFile: "🔄 Salir",
+                btnSaveAll: "💾 Guardar cambios",
+                searchChannelPlaceholder: "🔍 Filtrar canales... (Pulsa 'X' para limpiar)",
+                emptyGroups: "No hay grupos.",
+                emptyChannelsMsg: "Haz clic en un grupo para gestionar sus canales.",
+                
+                // Tooltips
+                titleThemeDark: "Cambiar a modo oscuro",
+                titleThemeLight: "Cambiar a modo claro",
+                titleUpload: "Haz clic para seleccionar el archivo .m3u o .m3u8 de tu dispositivo",
+                titleGroupCount: "Cantidad total de grupos en tu lista",
+                titleCreateGroup: "Crear un nuevo grupo de canales",
+                titleSortGroupsAZ: "Ordenar grupos alfabéticamente",
+                titleSortGroupsZA: "Ordenar grupos alfabéticamente (inverso)",
+                titleMoveMarkedTop: "Mover los grupos marcados al principio de la lista",
+                titleMoveMarkedBottom: "Mover los grupos marcados al final de la lista",
+                titleSortChannelsAZ: "Ordenar canales de este grupo alfabéticamente",
+                titleSortChannelsZA: "Ordenar canales de este grupo alfabéticamente (inverso)",
+                titleMoveChannelsTop: "Mover los canales marcados al principio del grupo",
+                titleMoveChannelsBottom: "Mover los canales marcados al final del grupo",
+                titleDelMarkedGroups: "Eliminar definitivamente los grupos marcados",
+                titleDelUnmarkedGroups: "Eliminar TODOS los grupos EXCEPTUANDO los marcados",
+                titleSearchGroup: "Escribe aquí para buscar rápidamente un grupo",
+                titleSelectAllGroups: "Marcar o desmarcar todos los grupos que se ven actualmente",
+                titleCurrentGroup: "Nombre del grupo actual",
+                titleDelSelChannels: "Eliminar permanentemente los canales marcados",
+                titleExpSelChannels: "Guardar un nuevo archivo M3U que contenga SOLO los canales marcados",
+                titleMassMove: "Mover todos los canales marcados hacia otro grupo",
+                titleChangeFile: "Descartar todo el progreso y volver a subir una lista distinta",
+                titleSaveAll: "Guardar los cambios y descargar el archivo M3U completo",
+                titleSearchChannel: "Escribe para buscar un canal por nombre o URL",
+                titleCountChannels: "Número de canales que coinciden con tu búsqueda",
+                titleSelectAllChannels: "Marcar o desmarcar todos los canales que se muestran en pantalla",
+                titleCheckGroup: "Marcar grupo para moverlo o borrarlo",
+                titleDragGroup: "Arrastra para cambiar el orden del grupo",
+                titleGroupPos: "Posición actual. Haz clic para mover a otra posición",
+                titleMoveGroupUp: "Subir grupo una posición",
+                titleMoveGroupDown: "Bajar grupo una posición",
+                titleClickGroup: "Haz clic para ver los canales de este grupo",
+                titleRenameGroup: "Modificar el nombre del grupo",
+                titleDelGroup: "Eliminar este grupo y todos sus canales",
+                titleCheckChannel: "Marcar canal para borrar, exportar o mover",
+                titleDragChannel: "Arrastra para cambiar el orden del canal",
+                titleChannelPos: "Posición actual en el grupo. Haz clic para mover a otra posición",
+                titleMoveChannelUp: "Subir canal una posición",
+                titleMoveChannelDown: "Bajar canal una posición",
+                titleMoveChannel: "Mover este canal a otro grupo",
+                titleRenameChannel: "Modificar el nombre de este canal",
+                titleDelChannel: "Eliminar este canal de la lista",
+                titlePlayChannel: "Abrir canal en un reproductor web (.m3u8 puro)",
+                titleCheckChannelAction: "Comprobar si el enlace responde",
+                titleCopyChannel: "Copiar URL para pegarla en VLC/Reproductor local",
+                titleEditEPG: "Editar identificador EPG (tvg-id)",
+                
+                // Dynamic JS Texts
+                loadingFile: "Descargando y analizando lista...",
+                loadingGroups: "Borrando grupos masivamente...",
+                loadingChannels: "Borrando canales masivamente...",
+                loadingExport: "Generando archivo con canales seleccionados...",
+                loadingSave: "Generando archivo M3U completo...",
+                loadingMove: "Moviendo canales...",
+                confirmReset: "¿Seguro que quieres salir? Se perderán los cambios no guardados.",
+                promptRenameGroup: "Introduce el nuevo nombre para el grupo '{0}':",
+                confirmDelGroup: "¿Borrar el grupo '{0}' y TODOS sus canales?",
+                promptRenameChannel: "Nuevo nombre para el canal:",
+                promptEditEPG: "Introduce el nuevo tvg-id (EPG) para el canal:",
+                promptNewGroup: "Nombre del nuevo grupo:",
+                alertMarkGroup: "Marca al menos un grupo.",
+                alertGroupExists: "El grupo '{0}' ya existe.",
+                alertMarkGroupMove: "Marca al menos un grupo para mover.",
+                promptMoveGroupPos: "Mover el grupo '{0}' a la posición (1 - {1}):",
+                promptMoveChannelPos: "Mover el canal '{0}' a la posición (1 - {1}):",
+                alertInvalidPos: "Introduce una posición válida entre 1 y {0}.",
+                confirmDelGroups: "¿Borrar {0} grupos seleccionados y sus canales?",
+                alertNoUnmarkedGroups: "No hay grupos sin marcar en la vista actual.",
+                confirmDelUnmarkedGroups: "¿Borrar los {0} grupos NO marcados y todos sus canales?",
+                alertMarkChannel: "Marca al menos un canal visible.",
+                confirmDelChannels: "¿Borrar {0} canales seleccionados?",
+                alertMarkChannelMove: "Por favor, marca al menos un canal para mover.",
+                alertMarkChannelExport: "Por favor, marca al menos un canal para exportar.",
+                noChannelsMatch: "No hay canales que coincidan.",
+                emptyGroupNoChannels: "Este grupo está vacío (0 canales). Entra en otro grupo y usa '📦 Mover a...' para añadir canales aquí.",
+                showingFiltered: "Mostrando {0} canales filtrados",
+                totalInGroup: "Total en el grupo: {0} canales",
+                optMoveTo: "📦 Mover a...",
+                optNone: "[Ninguno]",
+                optNew: "+ Nuevo...",
+                channelTransmission: "Transmisión: ",
+                channelIcon: "Icono: ",
+                epgLabel: "EPG: ",
+                errorFile: "Error: La URL está protegida por el servidor (Anti-Bots/CORS) o no existe.\n\nSolución: Abre la URL en tu navegador, descarga el archivo a tu dispositivo y súbelo usando el botón 'Seleccionar archivo local'.",
+                errorEmptyM3U: "La lista M3U descargada está vacía o no contiene canales válidos.",
+                errorNotM3U: "Error: La URL respondió, pero el contenido no es un archivo M3U/M3U8 válido.",
+                errorUrlNotFound: "Error (404): No se encontró ningún archivo en la URL indicada. Revisa que esté bien escrita.",
+                errorUrlAuth: "Error ({0}): El servidor remoto denegó el acceso a la lista (credenciales caducadas o bloqueo Anti-Bots).\n\nSi la URL funciona al abrirla directamente en tu navegador, descárgala y usa 'Seleccionar archivo local'.",
+                errorLocalFileProtocol: "Error CORS al abrir el editor como archivo local (file://).\n\nPara cargar URLs protegidas por CORS, abre el editor desde tu servidor web con PHP (donde se ejecutará proxy.php) o descarga el archivo M3U y usa 'Seleccionar archivo local'.",
+                errorPortBlocked: "Error: El servidor web no pudo conectarse al puerto {0} (muchos hostings compartidos bloquean puertos distintos del 80 y 443, o el servidor IPTV no responde).\n\nSolución: Abre la URL directamente en una pestaña nueva para descargar el archivo .m3u y cárgalo con 'Seleccionar archivo local'.",
+                alertSelectFile: "Por favor, proporciona un archivo o pega una URL válida.",
+                unknownName: "Desconocido",
+                noGroup: "Sin Grupo"
+            },
+            en: {
+                pageTitle: "Free IPTV file editor by freseco",
+                mainTitle: "Free IPTV file editor",
+                uploadTitle: "IPTV List Editor & Cleaner",
+                disclaimer: "⚠️ Disclaimer: This website is a client-side editing tool. We do not provide, host, or sell any IPTV lists or paid channels.",
+                customFileUpload: "📂 Select local file",
+                noFileSelected: "No file selected",
+                orText: "— OR —",
+                urlPlaceholder: "🌐 Paste your M3U/M3U8 list URL here...",
+                btnLoadUrl: "Load from URL",
+                defTitle: "Important Concepts",
+                defIPTV: "<strong>IPTV (Internet Protocol Television):</strong> The delivery of television content over Internet Protocol networks.",
+                defM3U: "<strong>M3U / M3U8 File:</strong> A plain text file format that specifies the stream URLs of the channels and their metadata.",
+                defEditor: "<strong>IPTV Editor:</strong> A tool used to organize, clean, and modify M3U files to fit the user's preferences.",
+                defPlayer: "<strong>IPTV Player:</strong> Software application capable of reading an M3U file and playing its streams.",
+                supportMe: "❤️ Was this useful? Support my work!",
+                supportMeMini: "❤️ Support this project",
+                groupsLabel: "Groups",
+                btnCreateGroup: "➕ New",
+                btnSortAZ: "A-Z",
+                btnSortZA: "Z-A",
+                btnMoveTop: "⏫",
+                btnMoveBottom: "⏬",
+                btnDelMarked: "🗑️ Marked",
+                btnDelUnmarked: "🗑️ NOT Marked",
+                searchGroupPlaceholder: "🔍 Filter groups... (Press 'X' to clear)",
+                selectAllVisible: "Select All Visible",
+                selectGroupDefault: "Select a group...",
+                btnDelSelChannels: "🗑️ Delete selected channels",
+                btnExpSelChannels: "💾 Export selected",
+                btnChangeFile: "🔄 Exit",
+                btnSaveAll: "💾 Save changes",
+                searchChannelPlaceholder: "🔍 Filter channels... (Press 'X' to clear)",
+                emptyGroups: "No groups found.",
+                emptyChannelsMsg: "Click on a group to manage its channels.",
+                
+                // Tooltips
+                titleThemeDark: "Switch to dark mode",
+                titleThemeLight: "Switch to light mode",
+                titleUpload: "Click to select the .m3u or .m3u8 file from your device",
+                titleGroupCount: "Total number of groups in your list",
+                titleCreateGroup: "Create a new channel group",
+                titleSortGroupsAZ: "Sort groups alphabetically",
+                titleSortGroupsZA: "Sort groups in reverse alphabetical order",
+                titleMoveMarkedTop: "Move checked groups to the top of the list",
+                titleMoveMarkedBottom: "Move checked groups to the bottom of the list",
+                titleSortChannelsAZ: "Sort channels in this group alphabetically",
+                titleSortChannelsZA: "Sort channels in this group in reverse alphabetical order",
+                titleMoveChannelsTop: "Move checked channels to the top of the group",
+                titleMoveChannelsBottom: "Move checked channels to the bottom of the group",
+                titleDelMarkedGroups: "Permanently delete the groups you have checked",
+                titleDelUnmarkedGroups: "Delete ALL groups EXCEPT the ones you have checked",
+                titleSearchGroup: "Type here to quickly search for a group",
+                titleSelectAllGroups: "Check or uncheck all groups currently visible in the list",
+                titleCurrentGroup: "Current group name",
+                titleDelSelChannels: "Permanently delete the checked channels",
+                titleExpSelChannels: "Save a new M3U file containing ONLY the channels you checked",
+                titleMassMove: "Move all checked channels to another group",
+                titleChangeFile: "Discard all progress and upload a different list",
+                titleSaveAll: "Save changes and download the final complete M3U file",
+                titleSearchChannel: "Type to search for a channel by name or URL",
+                titleCountChannels: "Number of channels matching your search",
+                titleSelectAllChannels: "Check or uncheck all channels currently visible on screen",
+                titleCheckGroup: "Check group to move or delete it",
+                titleDragGroup: "Drag to reorder group",
+                titleGroupPos: "Current position. Click to move to another position",
+                titleMoveGroupUp: "Move group up one position",
+                titleMoveGroupDown: "Move group down one position",
+                titleClickGroup: "Click to view the channels in this group",
+                titleRenameGroup: "Modify the group's name",
+                titleDelGroup: "Delete this group and all its channels",
+                titleCheckChannel: "Check channel to delete, export, or move it",
+                titleDragChannel: "Drag to reorder channel",
+                titleChannelPos: "Current position in group. Click to move to another position",
+                titleMoveChannelUp: "Move channel up one position",
+                titleMoveChannelDown: "Move channel down one position",
+                titleMoveChannel: "Move this channel to another group",
+                titleRenameChannel: "Modify the name of this channel",
+                titleDelChannel: "Delete this channel from the list",
+                titlePlayChannel: "Open channel in a web player (pure .m3u8)",
+                titleCheckChannelAction: "Check if the stream URL responds",
+                titleCopyChannel: "Copy URL to paste into VLC/Local Player",
+                titleEditEPG: "Edit EPG identifier (tvg-id)",
+                
+                // Dynamic JS Texts
+                loadingFile: "Downloading and parsing list...",
+                loadingGroups: "Deleting groups in bulk...",
+                loadingChannels: "Deleting channels in bulk...",
+                loadingExport: "Generating file with selected channels...",
+                loadingSave: "Generating complete M3U file...",
+                loadingMove: "Moving channels...",
+                confirmReset: "Are you sure you want to exit? Unsaved changes will be lost.",
+                promptRenameGroup: "Enter the new name for the group '{0}':",
+                confirmDelGroup: "Delete the group '{0}' and ALL its channels?",
+                promptRenameChannel: "New name for the channel:",
+                promptEditEPG: "Enter the new tvg-id (EPG) for this channel:",
+                promptNewGroup: "New group name:",
+                alertMarkGroup: "Please select at least one group.",
+                alertGroupExists: "The group '{0}' already exists.",
+                alertMarkGroupMove: "Please select at least one group to move.",
+                promptMoveGroupPos: "Move group '{0}' to position (1 - {1}):",
+                promptMoveChannelPos: "Move channel '{0}' to position (1 - {1}):",
+                alertInvalidPos: "Please enter a valid position between 1 and {0}.",
+                confirmDelGroups: "Delete {0} selected groups and their channels?",
+                alertNoUnmarkedGroups: "No unmarked groups in the current view.",
+                confirmDelUnmarkedGroups: "Delete the {0} UNMARKED groups and all their channels?",
+                alertMarkChannel: "Please select at least one visible channel.",
+                confirmDelChannels: "Delete {0} selected channels?",
+                alertMarkChannelMove: "Please select at least one channel to move.",
+                alertMarkChannelExport: "Please select at least one channel to export.",
+                noChannelsMatch: "No matching channels.",
+                emptyGroupNoChannels: "This group is empty (0 channels). Select another group and use '📦 Move to...' to move channels here.",
+                showingFiltered: "Showing {0} filtered channels",
+                totalInGroup: "Total in group: {0} channels",
+                optMoveTo: "📦 Move to...",
+                optNone: "[None]",
+                optNew: "+ New...",
+                channelTransmission: "Stream: ",
+                channelIcon: "Icon: ",
+                epgLabel: "EPG: ",
+                errorFile: "Error: The URL is protected by the server (Anti-Bots/CORS) or invalid.\n\nSolution: Open the URL in your browser, download the file to your device, and upload it using the 'Select local file' button.",
+                errorEmptyM3U: "The downloaded M3U playlist is empty or contains no valid channels.",
+                errorNotM3U: "Error: The URL responded, but the content is not a valid M3U/M3U8 playlist.",
+                errorUrlNotFound: "Error (404): No file was found at the provided URL. Please check the address.",
+                errorUrlAuth: "Error ({0}): The remote server denied access to the playlist (expired credentials or Anti-Bot block).\n\nIf the URL works directly in your browser, download it and use 'Select local file'.",
+                errorLocalFileProtocol: "CORS error while running the editor as a local file (file://).\n\nTo load CORS-protected URLs, open the editor from your PHP web server (so proxy.php can run) or download the M3U file and use 'Select local file'.",
+                errorPortBlocked: "Error: The web server could not connect to port {0} (many shared web hosts block ports other than 80 and 443, or the IPTV server is unreachable).\n\nSolution: Open the URL directly in a new browser tab to download the .m3u file and load it using 'Select local file'.",
+                alertSelectFile: "Please provide a valid file or URL first.",
+                unknownName: "Unknown",
+                noGroup: "No Group"
+            }
+        };
+
+        let currentLang = 'es';
+
+        function t(key) {
+            return translations[currentLang][key] || key;
+        }
+
+        function applyStaticTranslations() {
+            document.documentElement.lang = currentLang;
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.innerHTML = t(el.getAttribute('data-i18n'));
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+            });
+            document.querySelectorAll('[data-i18n-title]').forEach(el => {
+                el.title = t(el.getAttribute('data-i18n-title'));
+            });
+            
+            document.title = t('pageTitle');
+            
+            const fileInput = document.getElementById('m3uFileInput');
+            const fileDisplay = document.getElementById('fileNameDisplay');
+            if (fileInput && (!fileInput.files || fileInput.files.length === 0)) {
+                fileDisplay.innerText = t('noFileSelected');
+            }
+
+            // Actualizar tooltips del theme si es necesario
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const themeBtn = document.getElementById('themeToggleBtn');
+            if (themeBtn) {
+                themeBtn.title = currentTheme === 'dark' ? t('titleThemeLight') : t('titleThemeDark');
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'es' ? 'en' : 'es';
+            applyStaticTranslations();
+            
+            if (tracks.length > 0) {
+                renderGroups(true);
+                resetPaginacionYRenderizar();
+            }
+        }
+
+        function toggleTheme() {
+            const root = document.documentElement;
+            const newTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const btn = document.getElementById('themeToggleBtn');
+            if (newTheme === 'dark') {
+                btn.innerText = '☀️';
+                btn.title = t('titleThemeLight');
+            } else {
+                btn.innerText = '🌙';
+                btn.title = t('titleThemeDark');
+            }
+        }
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            // Restore theme
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeBtn = document.getElementById('themeToggleBtn');
+            if (savedTheme === 'dark' && themeBtn) {
+                themeBtn.innerText = '☀️';
+            }
+            
+            applyStaticTranslations();
+        });
+    </script>
+
+    <!-- CORE LOGIC SCRIPT CON WEB WORKER Y NUEVAS FUNCIONES -->
+    <script>
+        let tracks = [];
+        let currentGroup = null;
+        let groupOrder = [];
+        let mapGroups = {}; 
+        let customGroups = new Set();
+        let globalTrackIdCounter = 0; 
+
+        let currentPage = 1;
+        const CHANNELS_PER_PAGE = 50; 
+        let currentFilteredChannels = [];
+        let isLoadingMore = false;
+
+        // INLINE WEB WORKER (para procesar archivos gigantes sin congelar la UI)
+        const workerCode = `
+            self.onmessage = function(e) {
+                const contenido = String(e.data.contenido || '').replace(/^\\uFEFF/, '');
+                const strNoGroup = e.data.strNoGroup;
+                const strUnknown = e.data.strUnknown;
+                
+                const tracks = [];
+                let globalTrackIdCounter = 0;
+                
+                const lines = contenido.split(/\\r?\\n/);
+                let current_header = '';
+                let current_extgrp = '';
+                let current_extras = [];
+                let initialGroupsSet = new Set();
+
+                const pushTrack = function(header, url, extgrp, extras) {
+                    let group = strNoGroup;
+                    const groupMatch = header.match(/group-title="([^"]*)"/i);
+                    if (groupMatch && groupMatch[1].trim() !== '') {
+                        group = groupMatch[1].trim();
+                    } else if (extgrp) {
+                        group = extgrp;
+                    }
+
+                    let logo = '';
+                    const logoMatch = header.match(/tvg-logo="([^"]*)"/i);
+                    if (logoMatch && logoMatch[1].trim() !== '') {
+                        logo = logoMatch[1].trim();
+                    }
+                    
+                    let tvgid = '';
+                    const tvgidMatch = header.match(/tvg-id="([^"]*)"/i);
+                    if (tvgidMatch && tvgidMatch[1].trim() !== '') {
+                        tvgid = tvgidMatch[1].trim();
+                    }
+                    
+                    const parts = header.split(',');
+                    const name = parts.length > 1 ? parts[parts.length - 1].trim() : strUnknown;
+
+                    tracks.push({
+                        id: globalTrackIdCounter++, 
+                        header: header,
+                        url: url,
+                        group: group,
+                        name: name,
+                        logo: logo,
+                        tvgid: tvgid,
+                        extras: extras
+                    });
+                    
+                    initialGroupsSet.add(group);
+                };
+                
+                for (let i = 0; i < lines.length; i++) {
+                    let line = lines[i].trim();
+                    if (!line || /^#EXTM3U/i.test(line)) continue;
+                    
+                    if (/^#EXTINF/i.test(line)) {
+                        current_header = line;
+                        current_extgrp = '';
+                        current_extras = [];
+                    } else if (/^#EXTGRP:/i.test(line)) {
+                        current_extgrp = line.substring(8).trim();
+                    } else if (current_header && /^#(EXTVLCOPT|KODIPROP):/i.test(line)) {
+                        current_extras.push(line);
+                    } else if (line.startsWith('#')) {
+                        continue;
+                    } else if (current_header) {
+                        pushTrack(current_header, line, current_extgrp, current_extras);
+                        current_header = '';
+                        current_extgrp = '';
+                        current_extras = [];
+                    } else if (/^(https?|rtmps?|rtsp|mms|udp|rtp):\\/\\//i.test(line)) {
+                        let derivedName = strUnknown;
+                        try {
+                            const u = new URL(line);
+                            const lastSeg = (u.pathname || '').split('/').filter(Boolean).pop();
+                            derivedName = lastSeg ? decodeURIComponent(lastSeg) : (u.hostname || strUnknown);
+                        } catch (_) {
+                            derivedName = strUnknown;
+                        }
+                        pushTrack('#EXTINF:-1,' + derivedName, line, '', []);
+                    }
+                }
+                
+                self.postMessage({ 
+                    tracks: tracks, 
+                    groupOrder: Array.from(initialGroupsSet) 
+                });
+            };
+        `;
+        const blobWorker = new Blob([workerCode], { type: 'application/javascript' });
+        const m3uWorker = new Worker(URL.createObjectURL(blobWorker));
+
+        m3uWorker.onmessage = function(e) {
+            if (!e.data.tracks || e.data.tracks.length === 0) {
+                ocultarCarga();
+                alert(t('errorEmptyM3U'));
+                return;
+            }
+            customGroups.clear();
+            currentGroup = null;
+            tracks = e.data.tracks;
+            groupOrder = e.data.groupOrder;
+            actualizarMapaGrupos();
+            renderGroups();
+            resetPaginacionYRenderizar();
+            document.getElementById('uploadScreen').style.display = 'none';
+            document.getElementById('editorScreen').style.display = 'flex';
+            ocultarCarga();
+        };
+
+        function mostrarCarga(textoKey) {
+            document.getElementById('loadingText').innerText = t(textoKey);
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+        function ocultarCarga() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function handleFileSelect() {
+            const fileInput = document.getElementById('m3uFileInput');
+            const fileDisplay = document.getElementById('fileNameDisplay');
+            if (fileInput.files.length > 0) {
+                fileDisplay.innerText = fileInput.files[0].name;
+                procesarArchivo(); 
+            } else {
+                fileDisplay.innerText = t('noFileSelected');
+            }
+        }
+
+        function procesarArchivo() {
+            const fileInput = document.getElementById('m3uFileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) return; 
+
+            mostrarCarga('loadingFile');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const contenido = e.target.result;
+                document.getElementById('fileNameDisplay').innerText = file.name;
+                // Enviar al Web Worker
+                m3uWorker.postMessage({
+                    contenido: contenido,
+                    strNoGroup: t('noGroup'),
+                    strUnknown: t('unknownName')
+                });
+            };
+            reader.onerror = function() {
+                alert(t('errorFile'));
+                ocultarCarga();
+            };
+            reader.readAsText(file);
+        }
+
+        function esContenidoM3UValido(contenido) {
+            if (!contenido) return false;
+            const limpio = String(contenido).replace(/^\uFEFF/, '');
+            if (/^\s*(?:<!DOCTYPE\s+html|<html[\s>])/i.test(limpio)) return false;
+            if (/#EXTM3U/i.test(limpio) || /#EXTINF/i.test(limpio)) return true;
+            const lines = limpio.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+            return lines.length > 0 && lines.some(l => /^(https?|rtmps?|rtsp|mms|udp|rtp):\/\//i.test(l));
+        }
+
+        async function fetchConTimeout(url, options = {}, timeoutMs = 15000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function procesarURL() {
+            let urlInput = document.getElementById('m3uUrlInput').value.trim();
+            if (!urlInput) {
+                alert(t('alertSelectFile'));
+                return;
+            }
+
+            if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(urlInput) && /^[^\s\/]+\.[^\s\/]+/.test(urlInput)) {
+                urlInput = 'https://' + urlInput;
+            }
+
+            let parsedUrl;
+            try {
+                parsedUrl = new URL(urlInput);
+                if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+                    alert(t('alertSelectFile'));
+                    return;
+                }
+            } catch (_) {
+                alert(t('alertSelectFile'));
+                return;
+            }
+
+            mostrarCarga('loadingFile');
+
+            let upstreamHttpCode = 0;
+            let errorCode = '';
+            let blockedPort = 0;
+            let invalidM3U = false;
+            const isHttpOrigin = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+
+            if (isHttpOrigin) {
+                const proxyCandidates = [
+                    './proxy.php',
+                    '../proxy.php'
+                ];
+
+                for (let i = 0; i < proxyCandidates.length; i++) {
+                    const proxyEndpoint = proxyCandidates[i];
+                    try {
+                        const response = await fetchConTimeout(proxyEndpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ url: urlInput, action: 'fetch' })
+                        }, 65000);
+                        if (response.ok) {
+                            const contenido = await response.text();
+                            if (/^\s*<\?php/i.test(contenido)) {
+                                break;
+                            }
+                            if (esContenidoM3UValido(contenido)) {
+                                document.getElementById('fileNameDisplay').innerText = urlInput;
+                                m3uWorker.postMessage({
+                                    contenido: contenido,
+                                    strNoGroup: t('noGroup'),
+                                    strUnknown: t('unknownName')
+                                });
+                                return;
+                            }
+                            invalidM3U = true;
+                            break;
+                        }
+
+                        if ((response.status === 404 || response.status === 405) && i === 0) {
+                            continue;
+                        }
+
+                        try {
+                            const errJson = await response.json();
+                            if (errJson && typeof errJson === 'object') {
+                                if (errJson.code) errorCode = String(errJson.code);
+                                if (errJson.http_code) upstreamHttpCode = parseInt(errJson.http_code, 10) || 0;
+                                if (errJson.port) blockedPort = parseInt(errJson.port, 10) || 0;
+                            }
+                        } catch (_) {}
+                        break;
+                    } catch (e) {
+                        console.log('Fallo proxy PHP: ' + proxyEndpoint, e);
+                        break;
+                    }
+                }
+            }
+
+            const isMixedContent = (window.location.protocol === 'https:' && parsedUrl.protocol === 'http:');
+            if (!isMixedContent && errorCode !== 'BINARY_STREAM') {
+                try {
+                    const response = await fetchConTimeout(urlInput, {}, 45000);
+                    if (response.ok) {
+                        const contenido = await response.text();
+                        if (esContenidoM3UValido(contenido)) {
+                            document.getElementById('fileNameDisplay').innerText = urlInput;
+                            m3uWorker.postMessage({
+                                contenido: contenido,
+                                strNoGroup: t('noGroup'),
+                                strUnknown: t('unknownName')
+                            });
+                            return;
+                        }
+                        invalidM3U = true;
+                    } else if (!upstreamHttpCode) {
+                        upstreamHttpCode = response.status;
+                    }
+                } catch (e) {
+                    console.log('Fallo fetch directo: ' + urlInput, e);
+                }
+            }
+
+            if (errorCode === 'BINARY_STREAM' || invalidM3U) {
+                alert(t('errorNotM3U'));
+            } else if (errorCode === 'PORT_UNREACHABLE') {
+                alert(t('errorPortBlocked').replace('{0}', blockedPort || parsedUrl.port || ''));
+            } else if (upstreamHttpCode === 404) {
+                alert(t('errorUrlNotFound'));
+            } else if (upstreamHttpCode === 401 || upstreamHttpCode === 403) {
+                alert(t('errorUrlAuth').replace('{0}', upstreamHttpCode));
+            } else if (window.location.protocol === 'file:') {
+                alert(t('errorLocalFileProtocol'));
+            } else {
+                alert(t('errorFile'));
+            }
+            ocultarCarga();
+        }
+
+        function actualizarMapaGrupos() {
+            mapGroups = {};
+            customGroups.forEach(g => {
+                mapGroups[g] = 0;
+            });
+            tracks.forEach(t => {
+                const g = t.group;
+                if (mapGroups[g] === undefined) mapGroups[g] = 0;
+                mapGroups[g]++;
+            });
+            document.getElementById('totalGroupsCount').innerText = Object.keys(mapGroups).length;
+        }
+
+        function refreshMoveDropdowns() {
+            if (!currentGroup) return;
+            const noGrp = t('noGroup');
+            const sortedOtherGroups = Object.keys(mapGroups).sort((a, b) => a.localeCompare(b)).filter(
+                gName => gName !== currentGroup && gName !== noGrp && gName !== 'Sin Grupo'
+            );
+
+            const fillSelect = (sel, placeholderText) => {
+                sel.innerHTML = '';
+                const defOpt = document.createElement('option');
+                defOpt.value = '';
+                defOpt.text = placeholderText;
+                sel.appendChild(defOpt);
+
+                if (currentGroup !== noGrp && currentGroup !== 'Sin Grupo') {
+                    const noneOpt = document.createElement('option');
+                    noneOpt.value = 'Sin Grupo';
+                    noneOpt.text = t('optNone');
+                    sel.appendChild(noneOpt);
+                }
+                sortedOtherGroups.forEach(gName => {
+                    const opt = document.createElement('option');
+                    opt.value = gName;
+                    opt.text = gName;
+                    sel.appendChild(opt);
+                });
+                const newOpt = document.createElement('option');
+                newOpt.value = '__NEW__';
+                newOpt.text = t('optNew');
+                sel.appendChild(newOpt);
+                sel.value = '';
+            };
+
+            const selectMassMove = document.getElementById('massMoveSelect');
+            if (selectMassMove) fillSelect(selectMassMove, t('optMoveTo'));
+            document.querySelectorAll('#channelsList .move-select').forEach(sel => fillSelect(sel, '📦'));
+        }
+
+        function createNewGroup() {
+            const rawName = prompt(t('promptNewGroup'));
+            if (rawName === null) return;
+            const cleanedName = rawName.trim().replace(/"/g, "'");
+            if (cleanedName === '') return;
+
+            actualizarMapaGrupos();
+            const existing = Object.keys(mapGroups).find(g => g.toLowerCase() === cleanedName.toLowerCase());
+            if (existing) {
+                alert(t('alertGroupExists').replace('{0}', existing));
+                currentGroup = existing;
+                const searchInput = document.getElementById('searchGroupInput');
+                if (searchInput.value && !existing.toLowerCase().includes(searchInput.value.toLowerCase())) {
+                    searchInput.value = '';
+                }
+                renderGroups(true);
+                resetPaginacionYRenderizar();
+                return;
+            }
+
+            customGroups.add(cleanedName);
+            groupOrder.unshift(cleanedName);
+
+            const searchInput = document.getElementById('searchGroupInput');
+            if (searchInput.value && !cleanedName.toLowerCase().includes(searchInput.value.toLowerCase())) {
+                searchInput.value = '';
+            }
+
+            const hadCurrentGroup = Boolean(currentGroup);
+            if (!hadCurrentGroup) {
+                currentGroup = cleanedName;
+            }
+
+            renderGroups(true);
+            document.getElementById('groupsList').scrollTop = 0;
+
+            if (!hadCurrentGroup) {
+                resetPaginacionYRenderizar();
+            } else {
+                refreshMoveDropdowns();
+            }
+        }
+
+        function reiniciarApp() {
+            if (confirm(t('confirmReset'))) {
+                location.reload();
+            }
+        }
+
+        let groupDragState = null;
+
+        function sortGroupsAZ() {
+            groupOrder.sort((a, b) => a.localeCompare(b));
+            renderGroups(true);
+        }
+
+        function sortGroupsZA() {
+            groupOrder.sort((a, b) => b.localeCompare(a));
+            renderGroups(true);
+        }
+
+        function moveGroupStep(groupName, direction) {
+            const idx = groupOrder.indexOf(groupName);
+            if (idx === -1) return;
+            const newIdx = idx + direction;
+            if (newIdx < 0 || newIdx >= groupOrder.length) return;
+            const temp = groupOrder[idx];
+            groupOrder[idx] = groupOrder[newIdx];
+            groupOrder[newIdx] = temp;
+            renderGroups(true);
+        }
+
+        function moveGroupToPosition(groupName) {
+            const idx = groupOrder.indexOf(groupName);
+            if (idx === -1) return;
+            const total = groupOrder.length;
+            const input = prompt(
+                t('promptMoveGroupPos').replace('{0}', groupName).replace('{1}', total),
+                String(idx + 1)
+            );
+            if (input === null) return;
+            const trimmed = input.trim();
+            const targetPos = parseInt(trimmed, 10);
+            if (!/^\d+$/.test(trimmed) || isNaN(targetPos) || targetPos < 1 || targetPos > total) {
+                alert(t('alertInvalidPos').replace('{0}', total));
+                return;
+            }
+            const targetIdx = targetPos - 1;
+            if (targetIdx === idx) return;
+            groupOrder.splice(idx, 1);
+            groupOrder.splice(targetIdx, 0, groupName);
+            renderGroups(true);
+        }
+
+        function moveSelectedGroups(toTop) {
+            const checkboxes = document.querySelectorAll('.group-checkbox:checked');
+            if (checkboxes.length === 0) return alert(t('alertMarkGroupMove'));
+            const selectedSet = new Set(Array.from(checkboxes).map(cb => cb.value));
+            const selectedInOrder = groupOrder.filter(g => selectedSet.has(g));
+            const remaining = groupOrder.filter(g => !selectedSet.has(g));
+            groupOrder = toTop ? [...selectedInOrder, ...remaining] : [...remaining, ...selectedInOrder];
+            renderGroups(false);
+            const list = document.getElementById('groupsList');
+            list.scrollTop = toTop ? 0 : list.scrollHeight;
+        }
+
+        function clearGroupDropIndicators() {
+            if (groupDragState && groupDragState.targetEl) {
+                groupDragState.targetEl.classList.remove('group-drop-before', 'group-drop-after');
+                groupDragState.targetEl = null;
+            }
+        }
+
+        function updateGroupDropTarget(clientY) {
+            if (!groupDragState) return;
+            clearGroupDropIndicators();
+
+            const list = document.getElementById('groupsList');
+            const listRect = list.getBoundingClientRect();
+            if (clientY < listRect.top - 40 || clientY > listRect.bottom + 40) {
+                groupDragState.targetGroup = null;
+                return;
+            }
+
+            const items = Array.from(list.querySelectorAll('.group-item'));
+            if (items.length === 0) {
+                groupDragState.targetGroup = null;
+                return;
+            }
+
+            let targetItem = null;
+            const firstRect = items[0].getBoundingClientRect();
+            const lastRect = items[items.length - 1].getBoundingClientRect();
+
+            if (clientY < firstRect.top) {
+                targetItem = items[0];
+            } else if (clientY > lastRect.bottom) {
+                targetItem = items[items.length - 1];
+            } else {
+                for (let i = 0; i < items.length; i++) {
+                    const rect = items[i].getBoundingClientRect();
+                    if (clientY >= rect.top && clientY <= rect.bottom) {
+                        targetItem = items[i];
+                        break;
+                    }
+                }
+            }
+
+            if (!targetItem || targetItem.dataset.group === groupDragState.draggedGroup) {
+                groupDragState.targetGroup = null;
+                return;
+            }
+
+            const rect = targetItem.getBoundingClientRect();
+            const insertAfter = clientY >= (rect.top + rect.height / 2);
+            groupDragState.targetGroup = targetItem.dataset.group;
+            groupDragState.insertAfter = insertAfter;
+            groupDragState.targetEl = targetItem;
+            targetItem.classList.add(insertAfter ? 'group-drop-after' : 'group-drop-before');
+        }
+
+        function startGroupDrag(e, groupName, rowEl, handleEl) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            e.preventDefault();
+
+            try {
+                handleEl.setPointerCapture(e.pointerId);
+            } catch (_) {}
+
+            rowEl.classList.add('group-dragging');
+            const list = document.getElementById('groupsList');
+
+            groupDragState = {
+                draggedGroup: groupName,
+                rowEl: rowEl,
+                handleEl: handleEl,
+                targetGroup: null,
+                insertAfter: false,
+                targetEl: null,
+                lastClientY: e.clientY,
+                autoScrollRaf: null
+            };
+
+            const autoScrollLoop = () => {
+                if (!groupDragState) return;
+                const listRect = list.getBoundingClientRect();
+                const edgeThreshold = 36;
+                const y = groupDragState.lastClientY;
+
+                if (y < listRect.top + edgeThreshold && list.scrollTop > 0) {
+                    const dist = Math.max(0, y - listRect.top);
+                    list.scrollTop -= Math.ceil((edgeThreshold - dist) / 4);
+                    updateGroupDropTarget(y);
+                } else if (y > listRect.bottom - edgeThreshold && list.scrollTop + list.clientHeight < list.scrollHeight) {
+                    const dist = Math.max(0, listRect.bottom - y);
+                    list.scrollTop += Math.ceil((edgeThreshold - dist) / 4);
+                    updateGroupDropTarget(y);
+                }
+
+                groupDragState.autoScrollRaf = requestAnimationFrame(autoScrollLoop);
+            };
+            groupDragState.autoScrollRaf = requestAnimationFrame(autoScrollLoop);
+
+            const onPointerMove = (ev) => {
+                if (!groupDragState) return;
+                groupDragState.lastClientY = ev.clientY;
+                updateGroupDropTarget(ev.clientY);
+            };
+
+            const finishDrag = (ev) => {
+                if (!groupDragState) return;
+                const state = groupDragState;
+                groupDragState = null;
+
+                if (state.autoScrollRaf !== null) {
+                    cancelAnimationFrame(state.autoScrollRaf);
+                }
+                state.rowEl.classList.remove('group-dragging');
+                if (state.targetEl) {
+                    state.targetEl.classList.remove('group-drop-before', 'group-drop-after');
+                }
+                handleEl.onpointermove = null;
+                handleEl.onpointerup = null;
+                handleEl.onpointercancel = null;
+
+                try {
+                    handleEl.releasePointerCapture(ev.pointerId);
+                } catch (_) {}
+
+                if (ev.type === 'pointerup' && state.targetGroup && state.targetGroup !== state.draggedGroup) {
+                    const fromIdx = groupOrder.indexOf(state.draggedGroup);
+                    if (fromIdx > -1) {
+                        groupOrder.splice(fromIdx, 1);
+                    }
+                    let toIdx = groupOrder.indexOf(state.targetGroup);
+                    if (toIdx > -1) {
+                        if (state.insertAfter) toIdx++;
+                        groupOrder.splice(toIdx, 0, state.draggedGroup);
+                    }
+                    renderGroups(true);
+                }
+            };
+
+            handleEl.onpointermove = onPointerMove;
+            handleEl.onpointerup = finishDrag;
+            handleEl.onpointercancel = finishDrag;
+        }
+
+        let channelDragState = null;
+
+        function getCurrentGroupTracks() {
+            if (!currentGroup) return [];
+            return tracks.filter(tr => tr.group === currentGroup);
+        }
+
+        function applyCurrentGroupOrder(orderedGroupTracks) {
+            if (!currentGroup) return;
+            let idx = 0;
+            for (let i = 0; i < tracks.length; i++) {
+                if (tracks[i].group === currentGroup) {
+                    tracks[i] = orderedGroupTracks[idx++];
+                }
+            }
+        }
+
+        function sortChannelsAZ() {
+            if (!currentGroup) return;
+            const groupTracks = getCurrentGroupTracks();
+            groupTracks.sort((a, b) => a.name.localeCompare(b.name));
+            applyCurrentGroupOrder(groupTracks);
+            renderChannels(true, true);
+        }
+
+        function sortChannelsZA() {
+            if (!currentGroup) return;
+            const groupTracks = getCurrentGroupTracks();
+            groupTracks.sort((a, b) => b.name.localeCompare(a.name));
+            applyCurrentGroupOrder(groupTracks);
+            renderChannels(true, true);
+        }
+
+        function moveChannelStep(trackId, direction) {
+            if (!currentGroup) return;
+            const groupTracks = getCurrentGroupTracks();
+            const idx = groupTracks.findIndex(tr => tr.id === trackId);
+            if (idx === -1) return;
+            const newIdx = idx + direction;
+            if (newIdx < 0 || newIdx >= groupTracks.length) return;
+            const temp = groupTracks[idx];
+            groupTracks[idx] = groupTracks[newIdx];
+            groupTracks[newIdx] = temp;
+            applyCurrentGroupOrder(groupTracks);
+            renderChannels(true, true);
+        }
+
+        function moveChannelToPosition(trackId) {
+            if (!currentGroup) return;
+            const groupTracks = getCurrentGroupTracks();
+            const idx = groupTracks.findIndex(tr => tr.id === trackId);
+            if (idx === -1) return;
+            const total = groupTracks.length;
+            const input = prompt(
+                t('promptMoveChannelPos').replace('{0}', groupTracks[idx].name).replace('{1}', total),
+                String(idx + 1)
+            );
+            if (input === null) return;
+            const trimmed = input.trim();
+            const targetPos = parseInt(trimmed, 10);
+            if (!/^\d+$/.test(trimmed) || isNaN(targetPos) || targetPos < 1 || targetPos > total) {
+                alert(t('alertInvalidPos').replace('{0}', total));
+                return;
+            }
+            const targetIdx = targetPos - 1;
+            if (targetIdx === idx) return;
+            const [moved] = groupTracks.splice(idx, 1);
+            groupTracks.splice(targetIdx, 0, moved);
+            applyCurrentGroupOrder(groupTracks);
+            renderChannels(true, true);
+        }
+
+        function moveSelectedChannelsOrder(toTop) {
+            if (!currentGroup) return;
+            const checkboxes = document.querySelectorAll('.channel-checkbox:checked');
+            if (checkboxes.length === 0) return alert(t('alertMarkChannelMove'));
+            const selectedSet = new Set(Array.from(checkboxes).map(cb => parseInt(cb.value, 10)));
+            const groupTracks = getCurrentGroupTracks();
+            const selectedInOrder = groupTracks.filter(tr => selectedSet.has(tr.id));
+            const remaining = groupTracks.filter(tr => !selectedSet.has(tr.id));
+            applyCurrentGroupOrder(toTop ? [...selectedInOrder, ...remaining] : [...remaining, ...selectedInOrder]);
+
+            const list = document.getElementById('channelsList');
+            if (toTop) {
+                currentPage = 1;
+                renderChannels(true, false);
+                list.scrollTop = 0;
+            } else {
+                renderChannels(true, false);
+                if (currentFilteredChannels.length <= 300) {
+                    currentPage = Math.max(1, Math.ceil(currentFilteredChannels.length / CHANNELS_PER_PAGE));
+                    renderChannels(true, false);
+                    list.scrollTop = list.scrollHeight;
+                }
+            }
+        }
+
+        function clearChannelDropIndicators() {
+            if (channelDragState && channelDragState.targetEl) {
+                channelDragState.targetEl.classList.remove('channel-drop-before', 'channel-drop-after');
+                channelDragState.targetEl = null;
+            }
+        }
+
+        function updateChannelDropTarget(clientY) {
+            if (!channelDragState) return;
+            clearChannelDropIndicators();
+
+            const list = document.getElementById('channelsList');
+            const listRect = list.getBoundingClientRect();
+            if (clientY < listRect.top - 40 || clientY > listRect.bottom + 40) {
+                channelDragState.targetTrackId = null;
+                return;
+            }
+
+            const items = Array.from(list.querySelectorAll('.channel-item'));
+            if (items.length === 0) {
+                channelDragState.targetTrackId = null;
+                return;
+            }
+
+            let targetItem = null;
+            const firstRect = items[0].getBoundingClientRect();
+            const lastRect = items[items.length - 1].getBoundingClientRect();
+
+            if (clientY < firstRect.top) {
+                targetItem = items[0];
+            } else if (clientY > lastRect.bottom) {
+                targetItem = items[items.length - 1];
+            } else {
+                for (let i = 0; i < items.length; i++) {
+                    const rect = items[i].getBoundingClientRect();
+                    if (clientY >= rect.top && clientY <= rect.bottom) {
+                        targetItem = items[i];
+                        break;
+                    }
+                }
+            }
+
+            if (!targetItem || !targetItem.dataset.trackId) {
+                channelDragState.targetTrackId = null;
+                return;
+            }
+
+            const targetTrackId = parseInt(targetItem.dataset.trackId, 10);
+            if (isNaN(targetTrackId) || targetTrackId === channelDragState.draggedTrackId) {
+                channelDragState.targetTrackId = null;
+                return;
+            }
+
+            const rect = targetItem.getBoundingClientRect();
+            const insertAfter = clientY >= (rect.top + rect.height / 2);
+            channelDragState.targetTrackId = targetTrackId;
+            channelDragState.insertAfter = insertAfter;
+            channelDragState.targetEl = targetItem;
+            targetItem.classList.add(insertAfter ? 'channel-drop-after' : 'channel-drop-before');
+        }
+
+        function startChannelDrag(e, trackId, rowEl, handleEl) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            e.preventDefault();
+
+            try {
+                handleEl.setPointerCapture(e.pointerId);
+            } catch (_) {}
+
+            rowEl.classList.add('channel-dragging');
+            const list = document.getElementById('channelsList');
+
+            channelDragState = {
+                draggedTrackId: trackId,
+                rowEl: rowEl,
+                handleEl: handleEl,
+                targetTrackId: null,
+                insertAfter: false,
+                targetEl: null,
+                lastClientY: e.clientY,
+                autoScrollRaf: null
+            };
+
+            const autoScrollLoop = () => {
+                if (!channelDragState) return;
+                const listRect = list.getBoundingClientRect();
+                const edgeThreshold = 36;
+                const y = channelDragState.lastClientY;
+
+                if (y < listRect.top + edgeThreshold && list.scrollTop > 0) {
+                    const dist = Math.max(0, y - listRect.top);
+                    list.scrollTop -= Math.ceil((edgeThreshold - dist) / 4);
+                    updateChannelDropTarget(y);
+                } else if (y > listRect.bottom - edgeThreshold && list.scrollTop + list.clientHeight < list.scrollHeight) {
+                    const dist = Math.max(0, listRect.bottom - y);
+                    list.scrollTop += Math.ceil((edgeThreshold - dist) / 4);
+                    if (list.scrollTop + list.clientHeight >= list.scrollHeight - 150) {
+                        if (currentPage * CHANNELS_PER_PAGE < currentFilteredChannels.length) {
+                            cargarMasCanales();
+                        }
+                    }
+                    updateChannelDropTarget(y);
+                }
+
+                channelDragState.autoScrollRaf = requestAnimationFrame(autoScrollLoop);
+            };
+            channelDragState.autoScrollRaf = requestAnimationFrame(autoScrollLoop);
+
+            const onPointerMove = (ev) => {
+                if (!channelDragState) return;
+                channelDragState.lastClientY = ev.clientY;
+                updateChannelDropTarget(ev.clientY);
+            };
+
+            const finishDrag = (ev) => {
+                if (!channelDragState) return;
+                const state = channelDragState;
+                channelDragState = null;
+
+                if (state.autoScrollRaf !== null) {
+                    cancelAnimationFrame(state.autoScrollRaf);
+                }
+                state.rowEl.classList.remove('channel-dragging');
+                if (state.targetEl) {
+                    state.targetEl.classList.remove('channel-drop-before', 'channel-drop-after');
+                }
+                handleEl.onpointermove = null;
+                handleEl.onpointerup = null;
+                handleEl.onpointercancel = null;
+
+                try {
+                    handleEl.releasePointerCapture(ev.pointerId);
+                } catch (_) {}
+
+                if (ev.type === 'pointerup' && state.targetTrackId !== null && state.targetTrackId !== state.draggedTrackId) {
+                    const groupTracks = getCurrentGroupTracks();
+                    const fromIdx = groupTracks.findIndex(tr => tr.id === state.draggedTrackId);
+                    if (fromIdx > -1) {
+                        const [movedTrack] = groupTracks.splice(fromIdx, 1);
+                        let toIdx = groupTracks.findIndex(tr => tr.id === state.targetTrackId);
+                        if (toIdx > -1) {
+                            if (state.insertAfter) toIdx++;
+                            groupTracks.splice(toIdx, 0, movedTrack);
+                            applyCurrentGroupOrder(groupTracks);
+                        }
+                    }
+                    renderChannels(true, true);
+                }
+            };
+
+            handleEl.onpointermove = onPointerMove;
+            handleEl.onpointerup = finishDrag;
+            handleEl.onpointercancel = finishDrag;
+        }
+
+        function renderGroups(preserveState = false) {
+            const keepState = preserveState === true;
+            actualizarMapaGrupos();
+            const list = document.getElementById('groupsList');
+            const searchTerm = document.getElementById('searchGroupInput').value.toLowerCase();
+            const prevScrollTop = keepState ? list.scrollTop : 0;
+            const checkedSet = keepState ? new Set(Array.from(document.querySelectorAll('.group-checkbox:checked')).map(cb => cb.value)) : null;
+            
+            const seenGroups = new Set();
+            groupOrder = groupOrder.filter(g => {
+                if (mapGroups[g] !== undefined && !seenGroups.has(g)) {
+                    seenGroups.add(g);
+                    return true;
+                }
+                return false;
+            });
+            Object.keys(mapGroups).forEach(g => {
+                if (!seenGroups.has(g)) {
+                    seenGroups.add(g);
+                    groupOrder.push(g);
+                }
+            });
+
+            const globalIndexMap = new Map();
+            groupOrder.forEach((g, i) => globalIndexMap.set(g, i));
+
+            list.innerHTML = '';
+            document.getElementById('selectAllGroups').checked = false;
+
+            const filteredGroupNames = groupOrder.filter(gName => gName.toLowerCase().includes(searchTerm));
+
+            if (filteredGroupNames.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color: var(--muted-text); margin-top:10px; font-size: 14px;">${t('emptyGroups')}</p>`;
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+
+            filteredGroupNames.forEach(groupName => {
+                const globalIdx = globalIndexMap.get(groupName);
+                const div = document.createElement('div');
+                div.className = `group-item ${currentGroup === groupName ? 'group-active' : ''}`;
+                div.dataset.group = groupName;
+                
+                const leftDiv = document.createElement('div');
+                leftDiv.style.display = 'flex'; leftDiv.style.alignItems = 'center'; leftDiv.style.flex = '1'; leftDiv.style.minWidth = '0';
+
+                const dragHandle = document.createElement('span');
+                dragHandle.className = 'group-drag-handle';
+                dragHandle.title = t('titleDragGroup');
+                dragHandle.innerHTML = '<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="2.5" r="1.3"/><circle cx="7" cy="2.5" r="1.3"/><circle cx="3" cy="7" r="1.3"/><circle cx="7" cy="7" r="1.3"/><circle cx="3" cy="11.5" r="1.3"/><circle cx="7" cy="11.5" r="1.3"/></svg>';
+                dragHandle.onpointerdown = (e) => startGroupDrag(e, groupName, div, dragHandle);
+                
+                const cb = document.createElement('input');
+                cb.type = 'checkbox'; cb.className = 'group-checkbox'; cb.value = groupName;
+                cb.checked = Boolean(checkedSet && checkedSet.has(groupName));
+                cb.title = t('titleCheckGroup');
+
+                const posBtn = document.createElement('button');
+                posBtn.type = 'button';
+                posBtn.className = 'group-pos-badge';
+                posBtn.innerText = String(globalIdx + 1);
+                posBtn.title = t('titleGroupPos');
+                posBtn.onclick = () => moveGroupToPosition(groupName);
+                
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'group-name-text';
+                nameSpan.innerText = `${groupName} (${mapGroups[groupName]})`;
+                nameSpan.title = t('titleClickGroup');
+                nameSpan.onclick = () => {
+                    currentGroup = groupName;
+                    document.getElementById('searchChannelInput').value = '';
+                    renderGroups(true);
+                    resetPaginacionYRenderizar();
+                    
+                    if (window.innerWidth < 768) {
+                        document.querySelector('.channels-panel').scrollIntoView({ behavior: 'smooth' });
+                    }
+                };
+                
+                leftDiv.appendChild(dragHandle);
+                leftDiv.appendChild(cb);
+                leftDiv.appendChild(posBtn);
+                leftDiv.appendChild(nameSpan);
+                div.appendChild(leftDiv);
+
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'group-actions';
+
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'btn btn-secondary btn-small btn-group-order';
+                upBtn.innerText = '▲';
+                upBtn.title = t('titleMoveGroupUp');
+                upBtn.disabled = (globalIdx === 0);
+                upBtn.onclick = () => moveGroupStep(groupName, -1);
+                actionsDiv.appendChild(upBtn);
+
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.className = 'btn btn-secondary btn-small btn-group-order';
+                downBtn.innerText = '▼';
+                downBtn.title = t('titleMoveGroupDown');
+                downBtn.disabled = (globalIdx === groupOrder.length - 1);
+                downBtn.onclick = () => moveGroupStep(groupName, 1);
+                actionsDiv.appendChild(downBtn);
+
+                if (groupName !== t('noGroup') && groupName !== 'Sin Grupo') {
+                    const renameBtn = document.createElement('button');
+                    renameBtn.className = 'btn btn-secondary btn-small'; renameBtn.innerText = '✏️'; 
+                    renameBtn.title = t('titleRenameGroup');
+                    renameBtn.onclick = () => renameGroup(groupName);
+                    actionsDiv.appendChild(renameBtn);
+                }
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn btn-danger btn-small'; deleteBtn.innerText = '🗑️'; 
+                deleteBtn.title = t('titleDelGroup');
+                deleteBtn.onclick = () => deleteGroup(groupName);
+                actionsDiv.appendChild(deleteBtn);
+
+                div.appendChild(actionsDiv);
+                fragment.appendChild(div);
+            });
+            list.appendChild(fragment);
+
+            if (keepState) {
+                list.scrollTop = prevScrollTop;
+                const visibleCbs = Array.from(list.querySelectorAll('.group-checkbox'));
+                document.getElementById('selectAllGroups').checked = visibleCbs.length > 0 && visibleCbs.every(c => c.checked);
+            }
+        }
+
+        function resetPaginacionYRenderizar() {
+            currentPage = 1;
+            renderChannels(true); 
+        }
+
+        function cargarMasCanales() {
+            if (isLoadingMore) return;
+            isLoadingMore = true;
+            currentPage++;
+            renderChannels(false); 
+            isLoadingMore = false;
+        }
+
+        document.getElementById('channelsList').addEventListener('scroll', function() {
+            const buffer = 150; 
+            if (this.scrollTop + this.clientHeight >= this.scrollHeight - buffer) {
+                if (currentPage * CHANNELS_PER_PAGE < currentFilteredChannels.length) {
+                    cargarMasCanales();
+                }
+            }
+        });
+
+        async function comprobarCanal(url, btnElement) {
+            btnElement.innerText = '⏳';
+            try {
+                let data = null;
+                const isHttpOrigin = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+
+                if (isHttpOrigin) {
+                    const candidates = [
+                        './proxy.php',
+                        '../proxy.php'
+                    ];
+                    for (let i = 0; i < candidates.length; i++) {
+                        const response = await fetchConTimeout(candidates[i], {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ url: url, action: 'check' })
+                        }, 10000);
+                        if ((response.status === 404 || response.status === 405) && i === 0) {
+                            continue;
+                        }
+                        if (response.ok) {
+                            data = await response.json();
+                        }
+                        break;
+                    }
+                }
+
+                if (data && data.http_code >= 200 && data.http_code < 400) {
+                    btnElement.innerText = '✅';
+                    btnElement.className = 'btn btn-success btn-small';
+                    btnElement.title = 'Online (' + data.http_code + ')';
+                } else {
+                    btnElement.innerText = '❌';
+                    btnElement.className = 'btn btn-danger btn-small';
+                    btnElement.title = 'Offline (' + ((data && data.http_code) ? data.http_code : 0) + ')';
+                }
+            } catch (error) {
+                btnElement.innerText = '❌';
+                btnElement.className = 'btn btn-danger btn-small';
+                btnElement.title = 'Error';
+            }
+            
+            setTimeout(() => {
+                btnElement.innerText = '📡';
+                btnElement.className = 'btn btn-secondary btn-small';
+                btnElement.title = t('titleCheckChannelAction');
+            }, 4000);
+        }
+
+        function renderChannels(clearList = true, preserveState = false) {
+            const list = document.getElementById('channelsList');
+            const keepState = clearList && preserveState === true;
+            const prevScrollTop = keepState ? list.scrollTop : 0;
+            const checkedIds = keepState ? new Set(Array.from(list.querySelectorAll('.channel-checkbox:checked')).map(cb => parseInt(cb.value, 10))) : null;
+            const btnDeleteSelected = document.getElementById('btnDeleteSelectedChannels');
+            const btnExportSelected = document.getElementById('btnExportSelectedChannels');
+            const btnSortChannels = document.getElementById('btnSortChannelsAZ');
+            const btnSortChannelsZA = document.getElementById('btnSortChannelsZA');
+            const btnMoveChannelsTop = document.getElementById('btnMoveChannelsTop');
+            const btnMoveChannelsBottom = document.getElementById('btnMoveChannelsBottom');
+            const selectMassMove = document.getElementById('massMoveSelect');
+            const searchContainer = document.getElementById('channelSearchContainer');
+            const selectAllContainer = document.getElementById('selectAllChannelsContainer');
+            const countDisplay = document.getElementById('filteredChannelsCount');
+            const searchTerm = document.getElementById('searchChannelInput').value.toLowerCase();
+
+            if (clearList) list.innerHTML = '';
+            
+            if (!currentGroup) {
+                list.innerHTML = `<p style="text-align: center; color: var(--muted-text); margin-top: 30px; font-size: 14px;">${t('emptyChannelsMsg')}</p>`;
+                btnDeleteSelected.style.display = 'none';
+                btnExportSelected.style.display = 'none';
+                btnSortChannels.style.display = 'none';
+                btnSortChannelsZA.style.display = 'none';
+                btnMoveChannelsTop.style.display = 'none';
+                btnMoveChannelsBottom.style.display = 'none';
+                selectMassMove.style.display = 'none';
+                searchContainer.style.display = 'none';
+                selectAllContainer.style.display = 'none';
+                document.getElementById('currentGroupName').innerText = t('selectGroupDefault');
+                return;
+            }
+            
+            document.getElementById('currentGroupName').innerText = currentGroup;
+            btnDeleteSelected.style.display = 'inline-flex';
+            btnExportSelected.style.display = 'inline-flex';
+            btnSortChannels.style.display = 'inline-flex';
+            btnSortChannelsZA.style.display = 'inline-flex';
+            btnMoveChannelsTop.style.display = 'inline-flex';
+            btnMoveChannelsBottom.style.display = 'inline-flex';
+            selectMassMove.style.display = 'inline-block';
+            searchContainer.style.display = 'block';
+            selectAllContainer.style.display = 'block';
+            
+            if (clearList) document.getElementById('selectAllChannels').checked = false;
+            
+            selectMassMove.innerHTML = '';
+            const massDefOpt = document.createElement('option');
+            massDefOpt.value = '';
+            massDefOpt.text = t('optMoveTo');
+            selectMassMove.appendChild(massDefOpt);
+            if (currentGroup !== t('noGroup') && currentGroup !== 'Sin Grupo') {
+                const massNoneOpt = document.createElement('option');
+                massNoneOpt.value = 'Sin Grupo';
+                massNoneOpt.text = t('optNone');
+                selectMassMove.appendChild(massNoneOpt);
+            }
+            Object.keys(mapGroups).sort((a, b) => a.localeCompare(b)).forEach(gName => {
+                if (gName !== currentGroup && gName !== t('noGroup') && gName !== 'Sin Grupo') {
+                    const opt = document.createElement('option');
+                    opt.value = gName;
+                    opt.text = gName;
+                    selectMassMove.appendChild(opt);
+                }
+            });
+            const massNewOpt = document.createElement('option');
+            massNewOpt.value = '__NEW__';
+            massNewOpt.text = t('optNew');
+            selectMassMove.appendChild(massNewOpt);
+            selectMassMove.value = ''; 
+
+            const groupTracks = getCurrentGroupTracks();
+            const totalInGroup = groupTracks.length;
+            const groupIndexMap = new Map();
+            groupTracks.forEach((tr, i) => groupIndexMap.set(tr.id, i));
+
+            currentFilteredChannels = searchTerm
+                ? groupTracks.filter(tr => tr.name.toLowerCase().includes(searchTerm) || tr.url.toLowerCase().includes(searchTerm))
+                : groupTracks;
+
+            if (searchTerm) {
+                countDisplay.innerText = t('showingFiltered').replace('{0}', currentFilteredChannels.length);
+                countDisplay.style.color = 'var(--primary-color)';
+            } else {
+                countDisplay.innerText = t('totalInGroup').replace('{0}', currentFilteredChannels.length);
+                countDisplay.style.color = 'var(--muted-text)';
+            }
+
+            const startIndex = clearList ? 0 : (currentPage - 1) * CHANNELS_PER_PAGE;
+            const endIndex = currentPage * CHANNELS_PER_PAGE;
+            const channelsToShow = currentFilteredChannels.slice(startIndex, endIndex);
+
+            if (currentFilteredChannels.length === 0) {
+                const emptyMsg = (!searchTerm && mapGroups[currentGroup] === 0) ? t('emptyGroupNoChannels') : t('noChannelsMatch');
+                list.innerHTML = `<p style="text-align: center; color: var(--muted-text); margin-top: 20px; font-size: 14px;">${emptyMsg}</p>`;
+                selectAllContainer.style.display = 'none';
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            channelsToShow.forEach(track => {
+                const groupIdx = groupIndexMap.get(track.id);
+                const div = document.createElement('div');
+                div.className = 'channel-item';
+                div.dataset.trackId = String(track.id);
+                
+                const leftDiv = document.createElement('div');
+                leftDiv.style.display = 'flex'; leftDiv.style.alignItems = 'center'; leftDiv.style.flex = '1'; leftDiv.style.minWidth = '0';
+
+                const dragHandle = document.createElement('span');
+                dragHandle.className = 'channel-drag-handle';
+                dragHandle.title = t('titleDragChannel');
+                dragHandle.innerHTML = '<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="2.5" r="1.3"/><circle cx="7" cy="2.5" r="1.3"/><circle cx="3" cy="7" r="1.3"/><circle cx="7" cy="7" r="1.3"/><circle cx="3" cy="11.5" r="1.3"/><circle cx="7" cy="11.5" r="1.3"/></svg>';
+                dragHandle.onpointerdown = (e) => startChannelDrag(e, track.id, div, dragHandle);
+                
+                const cb = document.createElement('input');
+                cb.type = 'checkbox'; cb.className = 'channel-checkbox'; cb.value = track.id; 
+                cb.checked = Boolean(checkedIds && checkedIds.has(track.id));
+                cb.title = t('titleCheckChannel');
+
+                const posBtn = document.createElement('button');
+                posBtn.type = 'button';
+                posBtn.className = 'channel-pos-badge';
+                posBtn.innerText = String(groupIdx + 1);
+                posBtn.title = t('titleChannelPos');
+                posBtn.onclick = () => moveChannelToPosition(track.id);
+
+                leftDiv.appendChild(dragHandle);
+                leftDiv.appendChild(cb);
+                leftDiv.appendChild(posBtn);
+                
+                if (track.logo) {
+                    const img = document.createElement('img');
+                    img.className = 'channel-logo-img';
+                    img.src = track.logo;
+                    img.onerror = function() { this.style.display = 'none'; }; 
+                    leftDiv.appendChild(img);
+                }
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'channel-info';
+                
+                const nameSpan = document.createElement('span'); nameSpan.className = 'channel-name'; nameSpan.innerText = track.name;
+                const urlSpan = document.createElement('span'); urlSpan.className = 'channel-url'; urlSpan.innerText = t('channelTransmission') + track.url;
+                
+                infoDiv.appendChild(nameSpan); 
+                
+                // Mostrar EPG si existe
+                if (track.tvgid) {
+                    const epgSpan = document.createElement('span');
+                    epgSpan.className = 'channel-url';
+                    epgSpan.style.color = 'var(--success-color)';
+                    epgSpan.innerText = t('epgLabel') + " " + track.tvgid;
+                    infoDiv.appendChild(epgSpan);
+                }
+
+                infoDiv.appendChild(urlSpan);
+
+                if (track.logo) {
+                    const logoSpan = document.createElement('span'); 
+                    logoSpan.className = 'channel-url'; 
+                    logoSpan.style.color = '#17a2b8';
+                    logoSpan.innerText = t('channelIcon') + track.logo;
+                    infoDiv.appendChild(logoSpan);
+                }
+                
+                leftDiv.appendChild(infoDiv);
+                div.appendChild(leftDiv);
+
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'channel-actions';
+
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'btn btn-secondary btn-small btn-channel-order';
+                upBtn.innerText = '▲';
+                upBtn.title = t('titleMoveChannelUp');
+                upBtn.disabled = (groupIdx === 0);
+                upBtn.onclick = () => moveChannelStep(track.id, -1);
+                actionsDiv.appendChild(upBtn);
+
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.className = 'btn btn-secondary btn-small btn-channel-order';
+                downBtn.innerText = '▼';
+                downBtn.title = t('titleMoveChannelDown');
+                downBtn.disabled = (groupIdx === totalInGroup - 1);
+                downBtn.onclick = () => moveChannelStep(track.id, 1);
+                actionsDiv.appendChild(downBtn);
+
+                // Edit EPG (tvg-id)
+                const epgBtn = document.createElement('button');
+                epgBtn.className = 'btn btn-secondary btn-small';
+                epgBtn.innerText = '📺'; 
+                epgBtn.title = t('titleEditEPG');
+                epgBtn.onclick = () => editEPG(track.id);
+                actionsDiv.appendChild(epgBtn);
+
+                // Copy Link Button
+                const copyBtn = document.createElement('button'); 
+                copyBtn.className = 'btn btn-secondary btn-small'; 
+                copyBtn.innerText = '📋'; 
+                copyBtn.title = t('titleCopyChannel');
+                copyBtn.onclick = () => {
+                    navigator.clipboard.writeText(track.url);
+                    copyBtn.innerText = '✔️';
+                    setTimeout(() => copyBtn.innerText = '📋', 2000);
+                };
+                actionsDiv.appendChild(copyBtn);
+
+                // Play Button
+                const playBtn = document.createElement('button'); 
+                playBtn.className = 'btn btn-secondary btn-small'; 
+                playBtn.innerText = '▶️'; 
+                playBtn.title = t('titlePlayChannel');
+                playBtn.onclick = () => window.open('https://hls-js.netlify.app/demo/?src=' + encodeURIComponent(track.url), '_blank');
+                actionsDiv.appendChild(playBtn);
+
+                // Check Button
+                const checkBtn = document.createElement('button'); 
+                checkBtn.className = 'btn btn-secondary btn-small'; 
+                checkBtn.innerText = '📡'; 
+                checkBtn.title = t('titleCheckChannelAction');
+                checkBtn.onclick = function() { comprobarCanal(track.url, this); };
+                actionsDiv.appendChild(checkBtn);
+
+                const select = document.createElement('select');
+                select.className = 'move-select';
+                select.title = t('titleMoveChannel');
+                
+                const defaultOpt = document.createElement('option'); defaultOpt.text = '📦'; defaultOpt.value = ''; select.appendChild(defaultOpt);
+                if (currentGroup !== t('noGroup') && currentGroup !== 'Sin Grupo') { const noneOpt = document.createElement('option'); noneOpt.text = t('optNone'); noneOpt.value = 'Sin Grupo'; select.appendChild(noneOpt); }
+
+                Object.keys(mapGroups).sort().forEach(gName => {
+                    if (gName !== currentGroup && gName !== t('noGroup') && gName !== 'Sin Grupo') {
+                        const opt = document.createElement('option'); opt.text = gName; opt.value = gName; select.appendChild(opt);
+                    }
+                });
+
+                const newGroupOpt = document.createElement('option'); newGroupOpt.text = t('optNew'); newGroupOpt.value = '__NEW__'; select.appendChild(newGroupOpt);
+
+                select.onchange = () => moveChannel(track.id, select.value);
+                actionsDiv.appendChild(select);
+
+                const renameBtn = document.createElement('button'); renameBtn.className = 'btn btn-secondary btn-small'; renameBtn.innerText = '✏️'; 
+                renameBtn.title = t('titleRenameChannel');
+                renameBtn.onclick = () => renameChannel(track.id);
+                
+                const deleteBtn = document.createElement('button'); deleteBtn.className = 'btn btn-danger btn-small'; deleteBtn.innerText = 'X'; 
+                deleteBtn.title = t('titleDelChannel');
+                deleteBtn.onclick = () => deleteChannel(track.id);
+                
+                actionsDiv.appendChild(renameBtn); actionsDiv.appendChild(deleteBtn);
+                div.appendChild(actionsDiv);
+                fragment.appendChild(div);
+            });
+            
+            list.appendChild(fragment);
+
+            if (keepState) {
+                list.scrollTop = prevScrollTop;
+                const visibleCbs = Array.from(list.querySelectorAll('.channel-checkbox'));
+                document.getElementById('selectAllChannels').checked = visibleCbs.length > 0 && visibleCbs.every(c => c.checked);
+            }
+        }
+
+        function getTrackIndexById(id) {
+            return tracks.findIndex(t => t.id === id);
+        }
+
+        function renameGroup(oldName) {
+            const newName = prompt(t('promptRenameGroup').replace('{0}', oldName), oldName);
+            if (newName !== null) {
+                const cleanedName = newName.trim().replace(/"/g, "'");
+                if (cleanedName !== '' && cleanedName !== oldName) {
+                    tracks.forEach(track => { if (track.group === oldName) track.group = cleanedName; });
+                    if (customGroups.has(oldName)) {
+                        customGroups.delete(oldName);
+                        customGroups.add(cleanedName);
+                    }
+                    const idx = groupOrder.indexOf(oldName);
+                    if (idx > -1) groupOrder[idx] = cleanedName;
+                    if (currentGroup === oldName) currentGroup = cleanedName;
+                    renderGroups(true); resetPaginacionYRenderizar();
+                }
+            }
+        }
+
+        function deleteGroup(groupName) {
+            if (confirm(t('confirmDelGroup').replace('{0}', groupName))) {
+                tracks = tracks.filter(t => t.group !== groupName);
+                customGroups.delete(groupName);
+                if (currentGroup === groupName) currentGroup = null;
+                renderGroups(true); resetPaginacionYRenderizar();
+            }
+        }
+
+        function renameChannel(id) {
+            const idx = getTrackIndexById(id);
+            if (idx === -1) return;
+            const oldName = tracks[idx].name;
+            const newName = prompt(t('promptRenameChannel'), oldName);
+            if (newName && newName.trim() !== '' && newName.trim() !== oldName) {
+                tracks[idx].name = newName.trim();
+                const header = tracks[idx].header;
+                if (header.includes(',')) {
+                    const lastCommaIndex = header.lastIndexOf(',');
+                    tracks[idx].header = header.substring(0, lastCommaIndex + 1) + newName.trim();
+                } else { tracks[idx].header = header + ',' + newName.trim(); }
+                resetPaginacionYRenderizar();
+            }
+        }
+        
+        function editEPG(id) {
+            const idx = getTrackIndexById(id);
+            if (idx === -1) return;
+            const oldEpg = tracks[idx].tvgid || '';
+            const newEpg = prompt(t('promptEditEPG'), oldEpg);
+            
+            if (newEpg !== null && newEpg.trim() !== oldEpg) {
+                tracks[idx].tvgid = newEpg.trim();
+                let header = tracks[idx].header;
+                
+                if (header.match(/tvg-id="[^"]*"/)) {
+                    header = header.replace(/tvg-id="[^"]*"/, `tvg-id="${tracks[idx].tvgid}"`);
+                } else {
+                    const lastCommaIndex = header.lastIndexOf(',');
+                    if (lastCommaIndex > -1) {
+                        header = header.substring(0, lastCommaIndex) + ` tvg-id="${tracks[idx].tvgid}"` + header.substring(lastCommaIndex);
+                    } else {
+                        header += ` tvg-id="${tracks[idx].tvgid}"`;
+                    }
+                }
+                tracks[idx].header = header;
+                resetPaginacionYRenderizar();
+            }
+        }
+
+        function moveChannel(id, targetGroup) {
+            const idx = getTrackIndexById(id);
+            if (!targetGroup || idx === -1) return;
+            if (targetGroup === '__NEW__') {
+                const newGroupName = prompt(t('promptNewGroup'));
+                if (newGroupName && newGroupName.trim() !== '') { 
+                    targetGroup = newGroupName.trim().replace(/"/g, "'"); 
+                    customGroups.add(targetGroup);
+                    if(!groupOrder.includes(targetGroup)) groupOrder.push(targetGroup); 
+                } 
+                else { resetPaginacionYRenderizar(); return; }
+            }
+            tracks[idx].group = targetGroup;
+            actualizarMapaGrupos();
+            if (mapGroups[currentGroup] === undefined) currentGroup = null;
+            renderGroups(true); resetPaginacionYRenderizar();
+        }
+
+        function deleteChannel(id) {
+            const idx = getTrackIndexById(id);
+            if(idx > -1) tracks.splice(idx, 1);
+            actualizarMapaGrupos();
+            if (mapGroups[currentGroup] === undefined) currentGroup = null;
+            renderGroups(true); resetPaginacionYRenderizar();
+        }
+
+        function toggleAllGroups(masterCb) { document.querySelectorAll('.group-checkbox').forEach(cb => cb.checked = masterCb.checked); }
+        
+        function deleteSelectedGroups() {
+            const checkboxes = document.querySelectorAll('.group-checkbox:checked');
+            if (checkboxes.length === 0) return alert(t('alertMarkGroup'));
+            if (confirm(t('confirmDelGroups').replace('{0}', checkboxes.length))) {
+                mostrarCarga('loadingGroups');
+                setTimeout(() => {
+                    const groupsToRemove = new Set(Array.from(checkboxes).map(cb => cb.value));
+                    tracks = tracks.filter(t => !groupsToRemove.has(t.group || 'Sin Grupo') && !groupsToRemove.has(t.group || t('noGroup')));
+                    groupsToRemove.forEach(g => customGroups.delete(g));
+                    if (groupsToRemove.has(currentGroup)) currentGroup = null;
+                    renderGroups(); resetPaginacionYRenderizar();
+                    ocultarCarga();
+                }, 50);
+            }
+        }
+
+        function deleteUnselectedGroups() {
+            const allVisibleCheckboxes = Array.from(document.querySelectorAll('.group-checkbox'));
+            const unselectedCheckboxes = allVisibleCheckboxes.filter(cb => !cb.checked);
+            
+            if (unselectedCheckboxes.length === 0) {
+                return alert(t('alertNoUnmarkedGroups'));
+            }
+            
+            if (confirm(t('confirmDelUnmarkedGroups').replace('{0}', unselectedCheckboxes.length))) {
+                mostrarCarga('loadingGroups');
+                setTimeout(() => {
+                    const groupsToRemove = new Set(unselectedCheckboxes.map(cb => cb.value));
+                    tracks = tracks.filter(t => !groupsToRemove.has(t.group || 'Sin Grupo') && !groupsToRemove.has(t.group || t('noGroup')));
+                    groupsToRemove.forEach(g => customGroups.delete(g));
+                    if (groupsToRemove.has(currentGroup)) currentGroup = null;
+                    renderGroups(); 
+                    resetPaginacionYRenderizar();
+                    ocultarCarga();
+                }, 50);
+            }
+        }
+
+        function toggleAllChannels(masterCb) { document.querySelectorAll('.channel-checkbox').forEach(cb => cb.checked = masterCb.checked); }
+        
+        function deleteSelectedChannels() {
+            const checkboxes = document.querySelectorAll('.channel-checkbox:checked');
+            if (checkboxes.length === 0) return alert(t('alertMarkChannel'));
+            if (confirm(t('confirmDelChannels').replace('{0}', checkboxes.length))) {
+                mostrarCarga('loadingChannels');
+                setTimeout(() => {
+                    const idsToRemove = new Set(Array.from(checkboxes).map(cb => parseInt(cb.value)));
+                    tracks = tracks.filter(t => !idsToRemove.has(t.id));
+                    actualizarMapaGrupos();
+                    if (mapGroups[currentGroup] === undefined) currentGroup = null;
+                    renderGroups(true); resetPaginacionYRenderizar();
+                    ocultarCarga();
+                }, 50);
+            }
+        }
+
+        function moveSelectedChannels(targetGroup) {
+            const selectEl = document.getElementById('massMoveSelect');
+            if (!targetGroup) return;
+
+            const checkboxes = document.querySelectorAll('.channel-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert(t('alertMarkChannelMove'));
+                selectEl.value = ''; 
+                return;
+            }
+
+            if (targetGroup === '__NEW__') {
+                const newGroupName = prompt(t('promptNewGroup'));
+                if (newGroupName && newGroupName.trim() !== '') { 
+                    targetGroup = newGroupName.trim().replace(/"/g, "'"); 
+                    customGroups.add(targetGroup);
+                    if(!groupOrder.includes(targetGroup)) groupOrder.push(targetGroup); 
+                } 
+                else { 
+                    selectEl.value = ''; 
+                    return; 
+                }
+            }
+
+            mostrarCarga('loadingMove');
+            setTimeout(() => {
+                const idsToMove = new Set(Array.from(checkboxes).map(cb => parseInt(cb.value)));
+                
+                tracks.forEach(t => {
+                    if (idsToMove.has(t.id)) {
+                        t.group = targetGroup;
+                    }
+                });
+
+                actualizarMapaGrupos();
+                if (mapGroups[currentGroup] === undefined) currentGroup = null;
+                
+                renderGroups(true); 
+                resetPaginacionYRenderizar();
+                ocultarCarga();
+            }, 50);
+        }
+
+        function exportSelectedChannels() {
+            const checkboxes = document.querySelectorAll('.channel-checkbox:checked');
+            if (checkboxes.length === 0) return alert(t('alertMarkChannelExport'));
+            
+            mostrarCarga('loadingExport');
+            
+            setTimeout(() => {
+                const idsToExport = new Set(Array.from(checkboxes).map(cb => parseInt(cb.value)));
+                const tracksToExport = tracks.filter(t => idsToExport.has(t.id));
+                
+                let output = "#EXTM3U\n";
+                tracksToExport.forEach(track => {
+                    let header = track.header;
+                    const current_group = track.group;
+                    
+                    if (current_group === 'Sin Grupo' || current_group === t('noGroup')) {
+                        header = header.replace(/\s*group-title="[^"]*"/, '');
+                    } else {
+                        if (header.match(/group-title="[^"]*"/)) {
+                            header = header.replace(/group-title="[^"]*"/, `group-title="${current_group}"`);
+                        } else {
+                            if (header.includes(',')) {
+                                const parts = header.split(',');
+                                const tail = parts.pop();
+                                header = parts.join(',') + ` group-title="${current_group}",` + tail;
+                            } else {
+                                header += ` group-title="${current_group}"`;
+                            }
+                        }
+                    }
+                    const extraLines = (track.extras && track.extras.length > 0) ? ("\n" + track.extras.join("\n")) : "";
+                    output += header + extraLines + "\n" + track.url + "\n";
+                });
+
+                const blob = new Blob([output], { type: 'audio/mpegurl' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "canales_seleccionados.m3u";
+                document.body.appendChild(a);
+                a.click();
+                
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                ocultarCarga();
+                
+                document.getElementById('selectAllChannels').checked = false;
+                document.querySelectorAll('.channel-checkbox').forEach(cb => cb.checked = false);
+                
+            }, 50);
+        }
+
+        function exportarM3U() {
+            mostrarCarga('loadingSave');
+            
+            setTimeout(() => {
+                const noGroupLocalized = t('noGroup');
+                const tracksByGroup = new Map();
+
+                for (let i = 0; i < tracks.length; i++) {
+                    const tr = tracks[i];
+                    const g = tr.group || 'Sin Grupo';
+                    let arr = tracksByGroup.get(g);
+                    if (!arr) {
+                        arr = [];
+                        tracksByGroup.set(g, arr);
+                    }
+                    arr.push(tr);
+                }
+
+                const chunks = ["#EXTM3U\n"];
+                const exportedGroups = new Set();
+
+                const appendGroupTracks = (gName) => {
+                    if (exportedGroups.has(gName)) return;
+                    const tracksEnGrupo = tracksByGroup.get(gName);
+                    if (!tracksEnGrupo || tracksEnGrupo.length === 0) return;
+                    exportedGroups.add(gName);
+
+                    let groupBuf = "";
+                    for (let i = 0; i < tracksEnGrupo.length; i++) {
+                        const track = tracksEnGrupo[i];
+                        let header = track.header;
+                        const current_group = track.group;
+                        
+                        if (current_group === 'Sin Grupo' || current_group === noGroupLocalized) {
+                            header = header.replace(/\s*group-title="[^"]*"/i, '');
+                        } else {
+                            if (/group-title="[^"]*"/i.test(header)) {
+                                header = header.replace(/group-title="[^"]*"/i, `group-title="${current_group}"`);
+                            } else if (header.includes(',')) {
+                                const parts = header.split(',');
+                                const tail = parts.pop();
+                                header = parts.join(',') + ` group-title="${current_group}",` + tail;
+                            } else {
+                                header += ` group-title="${current_group}"`;
+                            }
+                        }
+                        const extraLines = (track.extras && track.extras.length > 0) ? ("\n" + track.extras.join("\n")) : "";
+                        groupBuf += header + extraLines + "\n" + track.url + "\n";
+                    }
+                    chunks.push(groupBuf);
+                };
+
+                groupOrder.forEach(gName => {
+                    appendGroupTracks(gName);
+                    if (gName === 'Sin Grupo' && noGroupLocalized !== 'Sin Grupo') {
+                        appendGroupTracks(noGroupLocalized);
+                    } else if (gName === noGroupLocalized && noGroupLocalized !== 'Sin Grupo') {
+                        appendGroupTracks('Sin Grupo');
+                    }
+                });
+
+                tracksByGroup.forEach((_, gName) => appendGroupTracks(gName));
+
+                const blob = new Blob(chunks, { type: 'audio/mpegurl' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "lista_editada_completa.m3u";
+                document.body.appendChild(a);
+                a.click();
+                
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                ocultarCarga();
+            }, 50);
+        }
+    </script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => {
+              console.log('ServiceWorker registrado con éxito con alcance:', reg.scope);
+            })
+            .catch(err => {
+              console.warn('Error al registrar el ServiceWorker:', err);
+            });
+        });
+      }
+    </script>
+</body>
+</html>
